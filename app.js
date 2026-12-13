@@ -15,17 +15,17 @@ path.push([14,7],[14,6]);
 for(let r=13;r>=9;r--)path.push([r,6]);
 for(let c=5;c>=0;c--)path.push([8,c]);
 path.push([7,0],[6,0]);
-const startIndex={yellow:9,red:22,green:35,blue:48};
+const startIndex={yellow:0,red:14,green:28,blue:41};
 const safeSquares=new Set([0,8,13,21,26,34,39,47]);
 const homes={
  yellow:[[1,1],[1,3],[3,1],[3,3]], red:[[1,11],[1,13],[3,11],[3,13]],
  blue:[[9,1],[9,3],[11,1],[11,3]], green:[[9,11],[9,13],[11,11],[11,13]]
 };
 const lanes={
- blue:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
- yellow:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
- red:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
- green:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+ yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+ red:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+ green:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+ blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 };
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function makeNameInputs(){let n=+$("playerCount").value;$("names").innerHTML="";colors.slice(0,n).forEach((c,i)=>{let row=document.createElement("div");row.className="name-row c-"+c;row.innerHTML='<span class="dot"></span><span class="tag">'+colorNames[c]+'</span>';let inp=document.createElement("input");inp.maxLength=20;inp.placeholder=colorNames[c]+" – Spielername";inp.value=colorNames[c];inp.id="name"+i;row.insertBefore(inp,row.lastChild);$("names").append(row);});}
@@ -172,7 +172,7 @@ function render(){
  const homeMap=new Set(Object.values(homes).flat().map(p=>cellKey(...p)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
    let el=document.createElement("div");el.className="cell";
-   let yard=r<6&&c<6?"blue":r<6&&c>8?"yellow":r>8&&c<6?"red":r>8&&c>8?"green":null;
+   let yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
    const k=cellKey(r,c);
    if(yard)el.className="cell lane yard-cell c-"+yard;
    if(homeMap.has(k))el.classList.add("home-slot");
