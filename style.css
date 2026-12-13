@@ -544,3 +544,16 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .cell.home-pad.c-blue{background:#1688f5!important}
 .cell.home-slot{background:inherit!important}
 .token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
+
+
+/* Home spots follow the exact token coordinates; no detached grid overlays */
+.cell.home-pad,.cell.home-slot{background:#f7f8fa!important}
+.token.home-token{isolation:isolate}
+.token.home-token::before{
+ content:""!important;display:block!important;position:absolute;inset:5%;
+ border-radius:50%;background:var(--tc)!important;
+ border:2px solid #ffffff!important;
+ box-shadow:inset 0 2px 4px #ffffff66,inset 0 -3px 5px #0003,0 2px 5px #0005,0 0 8px color-mix(in srgb,var(--tc) 45%,transparent);
+ z-index:0;pointer-events:none
+}
+.token.home-token .piece{z-index:1}
