@@ -16,7 +16,8 @@ for(let r=13;r>=9;r--)path.push([r,6]);
 for(let c=5;c>=0;c--)path.push([8,c]);
 path.push([7,0],[6,0]);
 const startIndex={yellow:0,red:13,green:26,blue:39};
-const safeSquares=new Set([0,8,13,21,26,34,39,47]);
+const safeSquares=new Set([0,8,13,21,26,34,39,47]); // all protected squares for game logic
+const starSquares=new Set([8,21,34,47]); // only the four visible star fields
 const homes={
  yellow:[[1,1],[1,3],[3,1],[3,3]], red:[[1,11],[1,13],[3,11],[3,13]],
  blue:[[9,1],[9,3],[11,1],[11,3]], green:[[9,11],[9,13],[11,11],[11,13]]
@@ -187,7 +188,7 @@ function render(){
    if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
    if(trackMap.has(k)){
      el.classList.add("track-cell");
-     if(safeSquares.has(trackMap.get(k)))el.classList.add("safe");
+     if(starSquares.has(trackMap.get(k)))el.classList.add("safe");
    }
    grid.append(el);
  }
