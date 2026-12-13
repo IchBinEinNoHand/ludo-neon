@@ -473,3 +473,17 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .cell.start{background:var(--tc)!important;border:2px solid #ffffff!important;box-shadow:inset 0 0 0 1px #25344a55!important}
 .cell.start::after{color:#17243a!important;text-shadow:none!important;font-weight:900}
 .cell.safe::after{color:#64748b!important;text-shadow:none!important}
+
+
+/* Refined home zones: remove colored outer boxes; tint only the four token pads */
+.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-pad{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-slot{
+ background:radial-gradient(circle,#ffffff 0 42%,color-mix(in srgb,var(--tc) 78%,#ffffff) 44% 100%)!important;
+ border:2px solid color-mix(in srgb,var(--tc) 65%,#ffffff)!important;
+ border-radius:50%!important;
+ box-shadow:inset 0 1px 3px #0002,0 0 8px color-mix(in srgb,var(--tc) 22%,transparent)!important;
+}
+/* Start arrows take precedence; stars are only drawn on the four separate safe tiles */
+.cell.start::after{content:"➜"!important;transform:rotate(var(--rot,0deg));color:#17243a!important}
+.cell.safe::after{content:"✦"!important;color:#26364d!important;text-shadow:none!important}
