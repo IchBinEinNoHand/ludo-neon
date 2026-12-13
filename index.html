@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#05070f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="LUDO NEON – werbefreies Würfelspiel für 2 bis 4 Spieler, lokal oder online.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUDO NEON">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+
+
+<link rel="stylesheet" href="style.css">
+<title>LUDO NEON</title>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ============ STARTSEITE ============ -->
+<section id="home" class="screen screen-home" aria-labelledby="homeTitle">
+  <header class="home-top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><b>LUDO <em>NEON</em></b><small>PLAY TOGETHER</small></div></div>
+    <div class="top-pill"><i aria-hidden="true"></i><span>WERBEFREI</span></div>
+  </header>
+
+  <div class="home-hero">
+    <div class="hero-copy">
+      <div class="eyebrow">DAS KLASSISCHE WÜRFELSPIEL · NEU GEDACHT</div>
+      <h1 id="homeTitle">Dein Zug.<br><span>Dein Glück.</span></h1>
+      <p class="lead">Spiele mit Freunden – auf einem Gerät oder gemeinsam online.</p>
+    </div>
+    <div class="hero-board" aria-hidden="true">
+      <div class="hb-yard red"><i></i><i></i><i></i><i></i></div>
+      <div class="hb-yard blue"><i></i><i></i><i></i><i></i></div>
+      <div class="hb-yard green"><i></i><i></i><i></i><i></i></div>
+      <div class="hb-yard yellow"><i></i><i></i><i></i><i></i></div>
+      <div class="hb-cross"></div>
+      <div class="mini-center">✦</div>
+    </div>
+  </div>
+
+  <div class="home-bottom">
+    <div id="resumeCard" class="resume-card hidden" role="region" aria-label="Laufendes Spiel">
+      <span class="resume-dot" aria-hidden="true"></span>
+      <div class="resume-copy"><small id="resumeLabel">LAUFENDES SPIEL</small><b id="resumeTitle">Partie fortsetzen</b></div>
+      <button id="resumeBtn" class="btn btn-primary btn-sm">Weiter →</button>
+    </div>
+    <div class="home-actions">
+      <button id="localBtn" class="btn btn-primary btn-xl">
+        <span class="btn-icon" aria-hidden="true">◎</span>
+        <span class="btn-text"><b>Lokal spielen</b><small>2–4 Spieler · ein Gerät</small></span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+      <button id="onlineBtn" class="btn btn-secondary btn-xl">
+        <span class="btn-icon" aria-hidden="true">⌁</span>
+        <span class="btn-text"><b>Online-Raum</b><small>Mit Freunden per Code</small></span>
+        <span class="btn-arrow" aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="home-meta">
+      <div class="features"><span>✦ 2–4 Spieler</span><span>✦ Ohne Werbung</span><span>✦ Klassische Regeln</span></div>
+      <button id="rulesHome" class="link-btn">Spielregeln</button>
+    </div>
+    <footer class="footer">LUDO NEON <span>·</span> Ein unabhängiges Fanprojekt</footer>
+  </div>
+</section>
+
+<!-- ============ SPIELAUSWAHL: LOKAL ============ -->
+<section id="setup" class="screen screen-flow hidden" aria-labelledby="setupTitle">
+  <div class="appbar">
+    <button class="icon-btn" id="backHome" aria-label="Zurück zur Startseite">←</button>
+    <div class="appbar-title"><small>LOKALES SPIEL</small><b>Neues Spiel</b></div>
+    <span class="appbar-spacer"></span>
+  </div>
+  <div class="flow-body">
+    <div class="eyebrow">NEUES SPIEL</div>
+    <h2 id="setupTitle">Wer spielt mit?</h2>
+    <div class="field-label" id="playerCountLabel">Spieleranzahl</div>
+    <div class="segmented" id="playerCountSeg" role="radiogroup" aria-labelledby="playerCountLabel">
+      <button type="button" role="radio" data-value="2" aria-checked="false">2<small>Spieler</small></button>
+      <button type="button" role="radio" data-value="3" aria-checked="false">3<small>Spieler</small></button>
+      <button type="button" role="radio" data-value="4" aria-checked="true">4<small>Spieler</small></button>
+    </div>
+    <input type="hidden" id="playerCount" value="4">
+    <div class="field-label">Namen</div>
+    <div id="names" class="name-list"></div>
+  </div>
+  <div class="flow-footer">
+    <button id="startGame" class="btn btn-primary btn-lg btn-block">Spiel starten <span aria-hidden="true">→</span></button>
+  </div>
+</section>
+
+<!-- ============ SPIELAUSWAHL: ONLINE ============ -->
+<section id="online" class="screen screen-flow hidden" aria-labelledby="onlineTitle">
+  <div class="appbar">
+    <button class="icon-btn" id="backOnline" aria-label="Zurück zur Startseite">←</button>
+    <div class="appbar-title"><small>ONLINE-MULTIPLAYER</small><b>Online-Raum</b></div>
+    <span class="appbar-spacer"></span>
+  </div>
+  <div class="flow-body">
+    <div class="eyebrow">ONLINE-MULTIPLAYER</div>
+    <h2 id="onlineTitle">Zusammen spielen.</h2>
+    <p class="muted">Erstelle einen privaten Raum oder tritt mit dem sechsstelligen Code bei. Für das Online-Spiel wird automatisch ein Gastkonto angelegt.</p>
+
+    <div id="onlineResume" class="resume-card hidden">
+      <span class="resume-dot" aria-hidden="true"></span>
+      <div class="resume-copy"><small>DEIN RAUM</small><b id="onlineResumeTitle">Raum ------</b></div>
+      <button id="onlineResumeBtn" class="btn btn-primary btn-sm">Öffnen →</button>
+    </div>
+
+    <label class="field-label" for="onlineName">Dein Spielername</label>
+    <input id="onlineName" class="input" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Dein Name">
+
+    <div class="card">
+      <div class="card-head"><span class="card-num">1</span><b>Neuen Raum erstellen</b></div>
+      <div class="field-label" id="onlineCountLabel">Maximale Spielerzahl</div>
+      <div class="segmented" id="onlineCountSeg" role="radiogroup" aria-labelledby="onlineCountLabel">
+        <button type="button" role="radio" data-value="2" aria-checked="false">2<small>Spieler</small></button>
+        <button type="button" role="radio" data-value="3" aria-checked="false">3<small>Spieler</small></button>
+        <button type="button" role="radio" data-value="4" aria-checked="true">4<small>Spieler</small></button>
+      </div>
+      <input type="hidden" id="onlinePlayerCount" value="4">
+      <button class="btn btn-primary btn-lg btn-block" id="createRoom">Raum erstellen</button>
+    </div>
+
+    <div class="join-divider"><span>ODER MIT CODE BEITRETEN</span></div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-num">2</span><b>Einem Raum beitreten</b></div>
+      <label class="field-label" for="roomCode">Sechsstelliger Raumcode</label>
+      <input id="roomCode" class="input input-code" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ABC123">
+      <button class="btn btn-secondary btn-lg btn-block" id="joinRoom">Raum beitreten <span aria-hidden="true">→</span></button>
+    </div>
+    <p id="onlineFeedback" class="feedback" role="status" aria-live="polite">Verbindung wird erst beim Erstellen oder Beitreten aufgebaut.</p>
+  </div>
+</section>
+
+<!-- ============ LOBBY ============ -->
+<section id="lobby" class="screen screen-flow hidden" aria-labelledby="lobbyTitle">
+  <div class="appbar">
+    <button class="icon-btn" id="backLobby" aria-label="Zurück zu Online">←</button>
+    <div class="appbar-title"><small>PRIVATER SPIELRAUM</small><b>Lobby</b></div>
+    <span class="appbar-spacer"></span>
+  </div>
+  <div class="flow-body">
+    <div class="eyebrow">PRIVATER SPIELRAUM</div>
+    <h2 id="lobbyTitle">Freunde einladen.</h2>
+    <div class="room-code-card">
+      <small>DEIN EINLADUNGSCODE</small>
+      <strong id="lobbyCode">------</strong>
+      <button id="shareRoom" class="btn btn-secondary">Code teilen</button>
+    </div>
+    <div class="lobby-meta"><span id="lobbyStatus">Warte auf Mitspieler</span><span id="lobbyCount">1 / 4 Spieler</span></div>
+    <div id="lobbyPlayers" class="lobby-players"></div>
+  </div>
+  <div class="flow-footer">
+    <button id="startOnlineGame" class="btn btn-primary btn-lg btn-block">Spiel starten <span aria-hidden="true">→</span></button>
+    <p class="feedback" id="lobbyMessage" role="status" aria-live="polite">Der Gastgeber startet die Online-Partie, sobald mindestens zwei Spieler im Raum sind.</p>
+  </div>
+</section>
+
+<!-- ============ LAUFENDES SPIEL ============ -->
+<section id="game" class="screen screen-game hidden" aria-label="Laufendes Spiel">
+  <div class="game-grid">
+    <div class="game-top">
+      <button id="leaveGame" class="icon-btn" aria-label="Zur Startseite">⌂</button>
+      <div class="turn-banner" id="turnBanner" aria-live="polite">
+        <span id="turnDot" class="turn-dot" aria-hidden="true"></span>
+        <div class="turn-copy"><small id="turnLabel">AM ZUG</small><b id="turnName">Rot</b></div>
+        <span id="turnColor" class="turn-color">ROT</span>
+      </div>
+      <button id="rulesGame" class="icon-btn" aria-label="Spielregeln">?</button>
+      <button id="newGame" class="icon-btn" aria-label="Spiel neu starten">↻</button>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" class="board" role="group" aria-label="Ludo-Spielbrett">
+        <div id="boardGrid" class="board-grid" aria-hidden="true"></div>
+        <div id="tokenLayer" class="token-layer"></div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <button id="roll" class="dice-btn" aria-label="Würfeln">
+        <span id="dice" class="dice" data-value="5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="rollLabel" class="dice-label">WÜRFELN</span>
+      </button>
+      <div class="dock-copy">
+        <b id="prompt">Bereit?</b>
+        <small id="subPrompt">Würfle, um deinen Zug zu beginnen.</small>
+        <span id="status" class="status" role="status" aria-live="polite">Würfle eine 6, um zu starten.</span>
+      </div>
+    </div>
+
+    <div class="game-extra">
+      <button id="passOnlineTurn" class="btn btn-secondary btn-block hidden">Zug überspringen</button>
+      <div class="player-strip" id="playerStrip"></div>
+      <p id="onlineGameNote" class="tiny hidden">ONLINE-PARTIE · Würfel und Figurenbewegungen werden serverseitig geprüft und mit allen Spielern synchronisiert.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- ============ DIALOGE ============ -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-sheet">
+    <div class="modal-grip" aria-hidden="true"></div>
+    <div id="modalIcon" class="modal-icon" aria-hidden="true"></div>
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
+
+<template id="rulesTemplate">
+  <ul class="rules-list">
+    <li><b>Start:</b> Eine 6 bringt eine Figur aus dem Haus auf dein Startfeld.</li>
+    <li><b>Bonuswurf:</b> Nach einer 6, nach dem Schlagen einer Figur oder wenn eine Figur ins Ziel kommt, darfst du nochmal würfeln.</li>
+    <li><b>Drei Sechsen</b> hintereinander beenden deinen Zug.</li>
+    <li><b>Schlagen:</b> Landest du auf einer gegnerischen Figur, wird sie nach Hause geschickt – außer auf sicheren Feldern <span class="rule-star">✦</span> und Startfeldern.</li>
+    <li><b>Blockade:</b> Zwei Figuren auf einem Feld bilden eine Blockade. Sie darf weder betreten noch übersprungen werden.</li>
+    <li><b>Ziel:</b> Nach einer Runde geht es über den farbigen Zielweg ins Zentrum. Ins Ziel muss exakt gewürfelt werden.</li>
+    <li><b>Sieg:</b> Wer zuerst alle vier Figuren ins Ziel bringt, gewinnt.</li>
+  </ul>
+  <p class="tiny">Bedienung: Tippe auf den Würfel, dann auf eine leuchtende Figur.</p>
+</template>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
