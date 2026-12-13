@@ -175,13 +175,20 @@ function render(){
    let yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
    const k=cellKey(r,c);
    if(yard)el.className="cell lane yard-cell c-"+yard;
+   if(yard && r>=1 && r<=4 && c>=1 && c<=4)el.classList.add("home-pad");
    if(homeMap.has(k))el.classList.add("home-slot");
    else if(startMap.has(k))el.className="cell start c-"+startMap.get(k);
    else if(laneMap.has(k))el.className="cell lane c-"+laneMap.get(k);
-   else if(trackMap.has(k)&&safeSquares.has(trackMap.get(k)))el.classList.add("safe");
-   else if(r>=6&&r<=8&&c>=6&&c<=8)el.style.background="conic-gradient(from -45deg,#4ea4ff 0 25%,#ffd23f 0 50%,#2fe3a0 0 75%,#ff4f6d 0)";
+   else if(trackMap.has(k)){
+     el.classList.add("track-cell");
+     if(safeSquares.has(trackMap.get(k)))el.classList.add("safe");
+   }
    grid.append(el);
  }
+ const center=document.createElement("div");
+ center.className="center-art";
+ center.setAttribute("aria-hidden","true");
+ grid.append(center);
  const stack=new Map();
  players.forEach(p=>p.pieces.forEach((pos,i)=>{
    let coords;
