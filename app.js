@@ -185,7 +185,14 @@ function render(){
      if(inPad)el.classList.add("home-pad");
    }
 
-   if(homeMap.has(k))el.classList.add("home-slot","home-"+homeMap.get(k));
+   if(homeMap.has(k)){
+     const hc=homeMap.get(k);
+     const homeFill={yellow:"#ffd21f",red:"#ff315d",green:"#20d99b",blue:"#1688f5"}[hc];
+     el.classList.add("home-slot","home-"+hc);
+     el.style.setProperty("background-color",homeFill,"important");
+     el.style.setProperty("background-image","none","important");
+     el.style.setProperty("border","2px solid #ffffff","important");
+   }
    if(startMap.has(k))el.classList.add("start","c-"+startMap.get(k));
    if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
    if(trackMap.has(k)){
