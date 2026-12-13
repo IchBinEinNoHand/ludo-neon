@@ -170,6 +170,7 @@ function render(){
  let laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach((p,i)=>laneMap.set(cellKey(...p),color)));
  const startMap=new Map(Object.entries(startIndex).map(([c,i])=>[cellKey(...path[i]),c]));
  const homeMap=new Set(Object.values(homes).flat().map(p=>cellKey(...p)));
+ const homeMap=new Set(Object.values(homes).flat().map(p=>cellKey(...p)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
    let el=document.createElement("div");el.className="cell";
    let yard=r<6&&c<6?"blue":r<6&&c>8?"yellow":r>8&&c<6?"red":r>8&&c>8?"green":null;
