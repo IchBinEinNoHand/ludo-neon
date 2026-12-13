@@ -29,7 +29,8 @@ const lanes={
  blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 };
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
-function makeNameInputs(){let n=+$("playerCount").value;$("names").innerHTML="";colors.slice(0,n).forEach((c,i)=>{let row=document.createElement("div");row.className="name-row c-"+c;row.innerHTML='<span class="dot"></span><span class="tag">'+colorNames[c]+'</span>';let inp=document.createElement("input");inp.maxLength=20;inp.placeholder=colorNames[c]+" – Spielername";inp.value=colorNames[c];inp.id="name"+i;row.insertBefore(inp,row.lastChild);$("names").append(row);});}
+function selectedColors(n){return n===2?["yellow","green"]:colors.slice(0,4)}
+function makeNameInputs(){let n=+$("playerCount").value;$("names").innerHTML="";selectedColors(n).forEach((c,i)=>{let row=document.createElement("div");row.className="name-row c-"+c;row.innerHTML='<span class="dot"></span><span class="tag">'+colorNames[c]+'</span>';let inp=document.createElement("input");inp.maxLength=20;inp.placeholder=colorNames[c]+" – Spielername";inp.value=colorNames[c];inp.id="name"+i;row.insertBefore(inp,row.lastChild);$("names").append(row);});}
 $("localBtn").onclick=()=>{show("setup");makeNameInputs()};
 $("playerCount").onchange=makeNameInputs;
 $("backHome").onclick=()=>show("home");$("backOnline").onclick=()=>show("home");
@@ -161,7 +162,7 @@ $("passOnlineTurn").onclick=async()=>{
 
 // Einen zuletzt verwendeten Raum nach einem Reload wieder öffnen, sofern die Sitzung noch Mitglied ist.
 (async()=>{try{const saved=JSON.parse(localStorage.getItem("ludo-neon-room")||"null");if(!saved?.id)return;const client=getSupabase();const {data:{session}}=await client.auth.getSession();if(!session?.user)return;activeRoom={id:saved.id,room_code:saved.code,status:"waiting",max_players:4};await refreshLobby();subscribeToRoom();}catch{/* Kein automatischer Wiederbeitritt: Nutzer kann den Code erneut eingeben. */}})();
-$("startGame").onclick=()=>{remoteGame=false;remoteState=null;$("onlineGameNote").classList.add("hidden");let n=+$("playerCount").value;players=colors.slice(0,n).map((c,i)=>({color:c,name:$("name"+i).value.trim()||colorNames[c],pieces:[-1,-1,-1,-1]}));turn=0;dice=0;finished=false;sixCount=0;render();show("game")};
+$("startGame").onclick=()=>{remoteGame=false;remoteState=null;$("onlineGameNote").classList.add("hidden");let n=+$("playerCount").value;players=selectedColors(n).map((c,i)=>({color:c,name:$("name"+i).value.trim()||colorNames[c],pieces:[-1,-1,-1,-1]}));turn=0;dice=0;finished=false;sixCount=0;render();show("game")};
 $("newGame").onclick=()=>{if(confirm("Spiel wirklich neu starten?")){$("startGame").click();}};
 function cellKey(r,c){return r+"-"+c}
 const hex={red:"#ff4f6d",blue:"#4ea4ff",green:"#2fe3a0",yellow:"#ffd23f"};
