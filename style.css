@@ -501,11 +501,11 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 
 
 /* Home base: use token pseudo-element so it is always visible beneath each piece */
-.token.home-token .home-tile{display:none!important}
 .token.home-token{isolation:isolate}
-.token.home-token::before{
- content:"";position:absolute;inset:1%;display:block;
- border:2px solid #fff;border-radius:3px;
+.token.home-token::before{content:none!important}
+.token.home-token .home-tile{
+ display:block!important;position:absolute;inset:1%;
+ border:2px solid #ffffff;border-radius:3px;
  background:var(--tc);
  box-shadow:inset 0 1px 3px #0002,0 1px 3px #0003;
  z-index:0;pointer-events:none
