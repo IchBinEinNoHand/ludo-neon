@@ -557,3 +557,16 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
  z-index:0;pointer-events:none
 }
 .token.home-token .piece{z-index:1}
+
+
+/* BEYER LUDO v1 mobile: portrait-only layout */
+@media (orientation:landscape){
+  .screen-game .game-grid{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;overflow-y:auto!important}
+  .screen-game .board-wrap{order:2!important;width:min(94vw,calc(100dvh - 190px))!important}
+  .screen-game .game-top{order:1!important;width:100%!important}
+  .screen-game .dock{order:3!important;width:100%!important}
+  .screen-game .game-extra{order:4!important;width:100%!important}
+  .screen-home .home-hero{flex-direction:column!important;align-items:center!important}
+  .screen-home .hero-board{width:min(52vw,34vh)!important}
+  .screen-home .home-actions{grid-template-columns:1fr!important}
+}
