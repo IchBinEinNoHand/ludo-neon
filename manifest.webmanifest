@@ -1,0 +1,9 @@
+{
+  "name": "LUDO NEON",
+  "short_name": "LUDO NEON",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "description": "Werbefreies Würfelspiel für 2 bis 4 Spieler."
+}
