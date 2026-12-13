@@ -523,3 +523,14 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .token.home-token .home-tile{display:none!important}
 .token.home-token::before{content:none!important}
 .token.home-token .piece{z-index:1}
+
+
+/* Exact reference: white yard field, four solid colored home squares under pieces */
+.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-pad{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-slot{border:2px solid #fff!important;border-radius:3px!important;box-shadow:inset 0 1px 3px #0002,0 1px 3px #0002!important}
+.cell.home-slot.home-yellow{background:#ffd21f!important}
+.cell.home-slot.home-red{background:#ff315d!important}
+.cell.home-slot.home-green{background:#20d99b!important}
+.cell.home-slot.home-blue{background:#1688f5!important}
+.token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
