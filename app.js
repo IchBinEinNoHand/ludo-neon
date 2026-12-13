@@ -201,7 +201,7 @@ function render(){
    else coords=lanes[p.color][Math.min(pos-52,5)];
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
    const tok=document.createElement("button");
-   tok.className="token c-"+p.color+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
+   tok.className="token c-"+p.color+(pos===-1?" home-token":"")+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
    tok.style.setProperty("--x",coords[1]);tok.style.setProperty("--y",coords[0]);
    if(n){tok.style.setProperty("--dx",(n*18)+"%");tok.style.setProperty("--dy",(-n*18)+"%");tok.style.setProperty("--s",".8");}
    tok.innerHTML='<span class="piece"></span>';
