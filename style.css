@@ -463,3 +463,13 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
   65%{transform:perspective(220px) rotateX(285deg) rotateY(250deg) rotateZ(210deg) scale(.96)}
   100%{transform:perspective(220px) rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(1)}
 }
+
+/* Definitive board palette and cell hierarchy */
+.cell.yard-cell{background:var(--tc)!important;border-color:#ffffff!important}
+.cell.home-pad{background:#f8fafc!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-slot{background:radial-gradient(circle,#ffffff 0 48%,color-mix(in srgb,var(--tc) 24%,#ffffff) 49% 73%,var(--tc) 74% 100%)!important;border:2px solid #ffffff!important;box-shadow:inset 0 1px 3px #0002!important}
+.cell.track-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;color:#24334b}
+.cell.lane:not(.yard-cell){background:var(--tc)!important;border-color:#ffffff!important}
+.cell.start{background:var(--tc)!important;border:2px solid #ffffff!important;box-shadow:inset 0 0 0 1px #25344a55!important}
+.cell.start::after{color:#17243a!important;text-shadow:none!important;font-weight:900}
+.cell.safe::after{color:#64748b!important;text-shadow:none!important}
