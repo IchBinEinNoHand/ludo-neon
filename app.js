@@ -166,29 +166,32 @@ function cellKey(r,c){return r+"-"+c}
 const hex={red:"#ff4f6d",blue:"#4ea4ff",green:"#2fe3a0",yellow:"#ffd23f"};
 function render(){
  const grid=$("boardGrid"),layer=$("tokenLayer");grid.innerHTML="";layer.innerHTML="";
- let trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
- let laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach((p,i)=>laneMap.set(cellKey(...p),color)));
- const startMap=new Map(Object.entries(startIndex).map(([c,i])=>[cellKey(...path[i]),c]));
+ const trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
+ const laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach(p=>laneMap.set(cellKey(...p),color)));
+ const startMap=new Map(Object.entries(startIndex).map(([color,i])=>[cellKey(...path[i]),color]));
  const homeMap=new Set(Object.values(homes).flat().map(p=>cellKey(...p)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
-   let el=document.createElement("div");el.className="cell";
-   let yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
+   const el=document.createElement("div");el.className="cell";
    const k=cellKey(r,c);
-   if(yard)el.className="cell lane yard-cell c-"+yard;
-   if(yard && ((yard==="yellow" && r>=1 && r<=4 && c>=1 && c<=4) || (yard==="red" && r>=1 && r<=4 && c>=10 && c<=13) || (yard==="blue" && r>=10 && r<=13 && c>=1 && c<=4) || (yard==="green" && r>=10 && r<=13 && c>=10 && c<=13)))el.classList.add("home-pad");
+   const yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
+   if(yard){
+     el.classList.add("yard-cell","c-"+yard);
+     const inPad=(r>=1&&r<=4&&(c>=1&&c<=4))||
+       (r>=1&&r<=4&&(c>=10&&c<=13))||
+       (r>=10&&r<=13&&(c>=1&&c<=4))||
+       (r>=10&&r<=13&&(c>=10&&c<=13));
+     if(inPad)el.classList.add("home-pad");
+   }
    if(homeMap.has(k))el.classList.add("home-slot");
-   else if(startMap.has(k))el.className="cell start c-"+startMap.get(k);
-   else if(laneMap.has(k))el.className="cell lane c-"+laneMap.get(k);
-   else if(trackMap.has(k)){
+   if(startMap.has(k))el.classList.add("start","c-"+startMap.get(k));
+   if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
+   if(trackMap.has(k)){
      el.classList.add("track-cell");
      if(safeSquares.has(trackMap.get(k)))el.classList.add("safe");
    }
    grid.append(el);
  }
- const center=document.createElement("div");
- center.className="center-art";
- center.setAttribute("aria-hidden","true");
- grid.append(center);
+ const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");grid.append(center);
  const stack=new Map();
  players.forEach(p=>p.pieces.forEach((pos,i)=>{
    let coords;
@@ -196,7 +199,7 @@ function render(){
    else if(pos<52)coords=path[(startIndex[p.color]+pos)%52];
    else coords=lanes[p.color][Math.min(pos-52,5)];
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
-   let tok=document.createElement("button");
+   const tok=document.createElement("button");
    tok.className="token c-"+p.color+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
    tok.style.setProperty("--x",coords[1]);tok.style.setProperty("--y",coords[0]);
    if(n){tok.style.setProperty("--dx",(n*18)+"%");tok.style.setProperty("--dy",(-n*18)+"%");tok.style.setProperty("--s",".8");}
