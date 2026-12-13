@@ -364,3 +364,25 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* LUDO NEON v0.8 – klassisches Brett mit dezenter Neon-Identität */
+.board-grid,.token-layer{transform:rotate(90deg);transform-origin:50% 50%}
+.board{background:#101a2d;border:calc(var(--bs) * .012) solid #d5deeb;border-radius:calc(var(--bs) * .018);box-shadow:0 0 0 2px #263b5d,0 12px 30px #0009,0 0 26px color-mix(in srgb,var(--pc) 16%,transparent)}
+.cell{border:1px solid #9aa8bb;border-radius:0;background:linear-gradient(145deg,#f1f3f5,#dce3eb);color:#24334b}
+.cell.lane{background:color-mix(in srgb,var(--tc) 34%,#edf0f4)}
+.cell.start{background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc));box-shadow:inset 0 0 0 1px #ffffffaa}
+.cell.start::after{color:#15233a;text-shadow:none;font-weight:900}
+.cell.safe::after{color:#3e5878;text-shadow:none}
+.yard{border-radius:0;border:2px solid color-mix(in srgb,var(--tc) 72%,#26364f);background:color-mix(in srgb,var(--tc) 58%,#e8edf3);box-shadow:inset 0 0 0 2px #ffffffaa}
+.yard.active{box-shadow:inset 0 0 0 3px #fff,0 0 14px color-mix(in srgb,var(--tc) 36%,transparent);filter:none}
+.yard-inner{inset:12%;border-radius:0;background:#f4f6f8;border:2px solid color-mix(in srgb,var(--tc) 62%,#66768b);box-shadow:inset 0 2px 6px #0002}
+.yard-slot{border:2px solid color-mix(in srgb,var(--tc) 70%,#fff);background:color-mix(in srgb,var(--tc) 22%,#fff);box-shadow:inset 0 1px 3px #0002}
+.yard-name{color:#26364d;text-shadow:none;letter-spacing:.08em}
+.center-cell{border-radius:0;border:1px solid #9aa8bb}
+.center-cell::after{background:#15233a;color:#a6f7ff;box-shadow:0 0 10px #5ff3ff66}
+.token .piece{box-shadow:0 2px 5px #0006,0 0 0 1px #ffffffaa;border-width:max(1.5px,calc(var(--bs) * .0035))}
+.dock{background:transparent;border:0;box-shadow:none;padding:2px 0}
+.player-chip{background:#0b1322;border-radius:10px}
+.board-wrap{padding:0}
+@media (prefers-reduced-motion:reduce){.token,.token .piece,.dice-btn,.hero-board{animation:none!important;transition:none!important}}
+.cell.yard-cell{background:color-mix(in srgb,var(--tc) 48%,#e8edf3);border-color:color-mix(in srgb,var(--tc) 42%,#9aa8bb)}
+.cell.home-slot{background:radial-gradient(circle,#fff 0 30%,color-mix(in srgb,var(--tc) 25%,#edf0f4) 31% 68%,color-mix(in srgb,var(--tc) 60%,#fff) 69% 100%);box-shadow:inset 0 0 0 1px #ffffffcc}
