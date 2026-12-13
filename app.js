@@ -19,7 +19,7 @@ const startIndex={yellow:0,red:13,green:26,blue:39};
 const safeSquares=new Set([0,8,13,21,26,34,39,47]);
 const homes={
  yellow:[[1,1],[1,3],[3,1],[3,3]], red:[[1,11],[1,13],[3,11],[3,13]],
- blue:[[10,1],[10,3],[12,1],[12,3]], green:[[10,11],[10,13],[12,11],[12,13]]
+ blue:[[9,1],[9,3],[11,1],[11,3]], green:[[9,11],[9,13],[11,11],[11,13]]
 };
 const lanes={
  yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
@@ -174,39 +174,14 @@ function render(){
    let el=document.createElement("div");el.className="cell";
    let yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
    const k=cellKey(r,c);
-   if(yard)el.classList.add("lane","yard-cell","c-"+yard);
-   const isHomePad=!!yard && ((yard==="yellow" && r>=1 && r<=4 && c>=1 && c<=4) || (yard==="red" && r>=1 && r<=4 && c>=10 && c<=13) || (yard==="blue" && r>=10 && r<=13 && c>=1 && c<=4) || (yard==="green" && r>=10 && r<=13 && c>=10 && c<=13));
-   if(isHomePad)el.classList.add("home-pad");
+   if(yard)el.className="cell lane yard-cell c-"+yard;
+   if(yard && ((yard==="yellow" && r>=1 && r<=4 && c>=1 && c<=4) || (yard==="red" && r>=1 && r<=4 && c>=10 && c<=13) || (yard==="blue" && r>=10 && r<=13 && c>=1 && c<=4) || (yard==="green" && r>=10 && r<=13 && c>=10 && c<=13)))el.classList.add("home-pad");
    if(homeMap.has(k))el.classList.add("home-slot");
-   if(startMap.has(k)){el.classList.add("start","c-"+startMap.get(k));}
-   else if(laneMap.has(k)){el.classList.add("lane","c-"+laneMap.get(k));}
+   else if(startMap.has(k))el.className="cell start c-"+startMap.get(k);
+   else if(laneMap.has(k))el.className="cell lane c-"+laneMap.get(k);
    else if(trackMap.has(k)){
      el.classList.add("track-cell");
      if(safeSquares.has(trackMap.get(k)))el.classList.add("safe");
-   }
-   // Jede Feldfläche wird hier explizit gesetzt. So können ältere CSS-Regeln
-   // weder die vier weißen Startfelder noch die Laufwege verfärben.
-   const boardColors={yellow:"#f3c928",red:"#d92738",green:"#168b4b",blue:"#245fbd"};
-   if(yard){
-     // Use background shorthand to remove legacy gradients from .cell.lane.
-     el.style.setProperty("background",isHomePad?"#f8fafc":boardColors[yard],"important");
-     el.style.setProperty("border-color",isHomePad?"#f8fafc":"#dce3ec","important");
-   }else if(startMap.has(k)){
-     const color=startMap.get(k);
-     el.style.setProperty("background",boardColors[color],"important");
-     el.style.setProperty("border-color","#ffffff","important");
-   }else if(laneMap.has(k)){
-     const color=laneMap.get(k);
-     el.style.setProperty("background",boardColors[color],"important");
-     el.style.setProperty("border-color","#ffffff","important");
-   }else if(trackMap.has(k)){
-     el.style.setProperty("background","#f7f8fa","important");
-     el.style.setProperty("border-color","#aeb8c6","important");
-   }
-   if(homeMap.has(k)){
-     const color=yard;
-     el.style.setProperty("background",`radial-gradient(circle,#ffffff 0 47%,${boardColors[color]} 49% 70%,#ffffff 72% 100%)`,"important");
-     el.style.setProperty("border","2px solid #ffffff","important");
    }
    grid.append(el);
  }
