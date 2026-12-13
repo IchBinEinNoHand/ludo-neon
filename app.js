@@ -188,18 +188,19 @@ function render(){
    // weder die vier weißen Startfelder noch die Laufwege verfärben.
    const boardColors={yellow:"#f3c928",red:"#d92738",green:"#168b4b",blue:"#245fbd"};
    if(yard){
-     el.style.setProperty("background-color",isHomePad?"#f8fafc":boardColors[yard],"important");
+     // Use background shorthand to remove legacy gradients from .cell.lane.
+     el.style.setProperty("background",isHomePad?"#f8fafc":boardColors[yard],"important");
      el.style.setProperty("border-color",isHomePad?"#f8fafc":"#dce3ec","important");
    }else if(startMap.has(k)){
      const color=startMap.get(k);
-     el.style.setProperty("background-color",boardColors[color],"important");
+     el.style.setProperty("background",boardColors[color],"important");
      el.style.setProperty("border-color","#ffffff","important");
    }else if(laneMap.has(k)){
      const color=laneMap.get(k);
-     el.style.setProperty("background-color",boardColors[color],"important");
+     el.style.setProperty("background",boardColors[color],"important");
      el.style.setProperty("border-color","#ffffff","important");
    }else if(trackMap.has(k)){
-     el.style.setProperty("background-color","#f7f8fa","important");
+     el.style.setProperty("background","#f7f8fa","important");
      el.style.setProperty("border-color","#aeb8c6","important");
    }
    if(homeMap.has(k)){
