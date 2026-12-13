@@ -534,3 +534,13 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .cell.home-slot.home-green{background:#20d99b!important}
 .cell.home-slot.home-blue{background:#1688f5!important}
 .token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
+
+
+/* Reference board: color the complete inner 4x4 home base; outer border stays white */
+.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
+.cell.home-pad.c-yellow{background:#ffd21f!important}
+.cell.home-pad.c-red{background:#ff315d!important}
+.cell.home-pad.c-green{background:#20d99b!important}
+.cell.home-pad.c-blue{background:#1688f5!important}
+.cell.home-slot{background:inherit!important}
+.token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
