@@ -175,7 +175,7 @@ function render(){
    let yard=r<6&&c<6?"yellow":r<6&&c>8?"red":r>8&&c<6?"blue":r>8&&c>8?"green":null;
    const k=cellKey(r,c);
    if(yard)el.classList.add("lane","yard-cell","c-"+yard);
-   const isHomePad=!!yard && ((yard==="yellow" && r>=1 && r<=4 && c>=1 && c<=4) || (yard==="red" && r>=1 && r<=4 && c>=10 && c<=13) || (yard==="blue" && r>=10 && r<=13 && c>=1 && c<=4) || (yard==="green" && r>=10 && r<=13 && c>=10 && c<=13);
+   const isHomePad=!!yard && ((yard==="yellow" && r>=1 && r<=4 && c>=1 && c<=4) || (yard==="red" && r>=1 && r<=4 && c>=10 && c<=13) || (yard==="blue" && r>=10 && r<=13 && c>=1 && c<=4) || (yard==="green" && r>=10 && r<=13 && c>=10 && c<=13));
    if(isHomePad)el.classList.add("home-pad");
    if(homeMap.has(k))el.classList.add("home-slot");
    if(startMap.has(k)){el.classList.add("start","c-"+startMap.get(k));}
