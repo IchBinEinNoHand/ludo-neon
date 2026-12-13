@@ -169,11 +169,13 @@ function render(){
  let trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
  let laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach((p,i)=>laneMap.set(cellKey(...p),color)));
  const startMap=new Map(Object.entries(startIndex).map(([c,i])=>[cellKey(...path[i]),c]));
+ const homeMap=new Set(Object.values(homes).flat().map(p=>cellKey(...p)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
    let el=document.createElement("div");el.className="cell";
    let yard=r<6&&c<6?"blue":r<6&&c>8?"yellow":r>8&&c<6?"red":r>8&&c>8?"green":null;
    const k=cellKey(r,c);
-   if(yard)el.className="cell lane c-"+yard,el.style.opacity=".45";
+   if(yard)el.className="cell lane yard-cell c-"+yard;
+   if(homeMap.has(k))el.classList.add("home-slot");
    else if(startMap.has(k))el.className="cell start c-"+startMap.get(k);
    else if(laneMap.has(k))el.className="cell lane c-"+laneMap.get(k);
    else if(trackMap.has(k)&&safeSquares.has(trackMap.get(k)))el.classList.add("safe");
