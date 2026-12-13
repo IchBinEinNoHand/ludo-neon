@@ -170,7 +170,6 @@ function render(){
  const trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
  const laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach(p=>laneMap.set(cellKey(...p),color)));
  const startMap=new Map(Object.entries(startIndex).map(([color,i])=>[cellKey(...path[i]),color]));
- const homeMap=new Map(Object.entries(homes).flatMap(([color,coords])=>coords.map(p=>[cellKey(...p),color])));
 
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
    const el=document.createElement("div");el.className="cell";
@@ -185,14 +184,6 @@ function render(){
      if(inPad)el.classList.add("home-pad");
    }
 
-   if(homeMap.has(k)){
-     const hc=homeMap.get(k);
-     const homeFill={yellow:"#ffd21f",red:"#ff315d",green:"#20d99b",blue:"#1688f5"}[hc];
-     el.classList.add("home-slot","home-"+hc);
-     el.style.setProperty("background-color",homeFill,"important");
-     el.style.setProperty("background-image","none","important");
-     el.style.setProperty("border","2px solid #ffffff","important");
-   }
    if(startMap.has(k))el.classList.add("start","c-"+startMap.get(k));
    if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
    if(trackMap.has(k)){
