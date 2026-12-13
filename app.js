@@ -184,8 +184,29 @@ function render(){
      el.classList.add("track-cell");
      if(safeSquares.has(trackMap.get(k)))el.classList.add("safe");
    }
-   if(isHomePad && !homeMap.has(k)){el.style.setProperty("background","#f8fafc","important");el.style.setProperty("border-color","#f8fafc","important");}
-   if(homeMap.has(k))el.style.setProperty("background","radial-gradient(circle,#fff 0 48%,color-mix(in srgb,var(--tc) 22%,#fff) 49% 72%,color-mix(in srgb,var(--tc) 75%,#fff) 73% 100%)","important");
+   // Jede Feldfläche wird hier explizit gesetzt. So können ältere CSS-Regeln
+   // weder die vier weißen Startfelder noch die Laufwege verfärben.
+   const boardColors={yellow:"#f3c928",red:"#d92738",green:"#168b4b",blue:"#245fbd"};
+   if(yard){
+     el.style.setProperty("background-color",isHomePad?"#f8fafc":boardColors[yard],"important");
+     el.style.setProperty("border-color",isHomePad?"#f8fafc":"#dce3ec","important");
+   }else if(startMap.has(k)){
+     const color=startMap.get(k);
+     el.style.setProperty("background-color",boardColors[color],"important");
+     el.style.setProperty("border-color","#ffffff","important");
+   }else if(laneMap.has(k)){
+     const color=laneMap.get(k);
+     el.style.setProperty("background-color",boardColors[color],"important");
+     el.style.setProperty("border-color","#ffffff","important");
+   }else if(trackMap.has(k)){
+     el.style.setProperty("background-color","#f7f8fa","important");
+     el.style.setProperty("border-color","#aeb8c6","important");
+   }
+   if(homeMap.has(k)){
+     const color=yard;
+     el.style.setProperty("background",`radial-gradient(circle,#ffffff 0 47%,${boardColors[color]} 49% 70%,#ffffff 72% 100%)`,"important");
+     el.style.setProperty("border","2px solid #ffffff","important");
+   }
    grid.append(el);
  }
  const center=document.createElement("div");
