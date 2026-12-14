@@ -525,3 +525,13 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 .hero-board img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #138cff70)}
 @media(min-width:700px){.hero-board{width:min(420px,40vw,48vh)}}
 @media(max-height:700px){.hero-board{width:min(245px,54vw,30vh)}}
+
+
+/* Branded play surface: chrome dice and the BL emblem at the board center */
+.board-mark{inset:19%;padding:2%;border:1px solid #9defff;background:radial-gradient(circle,#142b4c,#030814 72%);box-shadow:0 0 12px #22caffcc,0 0 0 2px #07101f}
+.board-mark img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 0 5px #148dff88)}
+.dice-btn{background:linear-gradient(145deg,#f8fcff 0%,#9eafc5 24%,#f7ffff 48%,#7188a8 72%,#dceaff 100%);box-shadow:0 0 0 2px #dff8ff99 inset,0 8px 26px #148dff55,0 0 0 4px #148dff35}
+.dice{background:linear-gradient(145deg,#fff,#b9c9df 58%,#f5fbff);box-shadow:0 4px 10px #0008,inset 0 1px 0 #fff,inset 0 -3px 0 #8297b6}
+.dice i{background:#09224b;box-shadow:0 0 3px #168dff66}
+.dice[data-value="6"] i{background:#087dff}
+.dice-label{color:#06152d;text-shadow:0 1px 0 #fff9}
