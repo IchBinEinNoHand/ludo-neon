@@ -576,3 +576,87 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 }
 .cell.start::after{color:#081321;text-shadow:none}
 .cell.safe:not(.start)::after{color:#a7efff;text-shadow:0 0 7px #5ff3ff99}
+
+
+/* BEYER LUDO board redesign v1.1 — only playable squares are tiles */
+.board{
+  --pad:3.2%;
+  overflow:hidden;
+  border:2px solid #6f91bc;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 50% 50%,#132b4b 0%,#09172b 58%,#050d1b 100%);
+  box-shadow:inset 0 0 0 2px #d8efff22,inset 0 0 28px #020712cc,
+    0 0 0 2px #172e4d,0 16px 38px #000b,0 0 24px #087cff26;
+}
+.board-grid,.token-layer{inset:var(--pad)}
+.cell{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#b9d8f6;
+}
+.cell:not(.track-cell):not(.yard-cell){background:transparent!important}
+.cell.yard-cell{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 17%,#0b1930),color-mix(in srgb,var(--tc) 8%,#050d1b))!important;
+  border:1px solid color-mix(in srgb,var(--tc) 27%,#1b3455)!important;
+}
+.cell.home-pad{
+  background:linear-gradient(145deg,#172b47,#0c1a30)!important;
+  border:1px solid #355477!important;
+  box-shadow:inset 0 0 0 2px #b5d8ff0b!important;
+}
+.cell.home-slot{
+  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tc) 34%,#223653),color-mix(in srgb,var(--tc) 18%,#09162a))!important;
+  border:2px solid color-mix(in srgb,var(--tc) 70%,#dceeff)!important;
+  border-radius:50%!important;
+  box-shadow:inset 0 2px 6px #0008,0 0 8px color-mix(in srgb,var(--tc) 32%,transparent)!important;
+}
+.cell.track-cell{
+  background:linear-gradient(145deg,#f1f6fc 0%,#b9c9dc 48%,#e6eff9 100%)!important;
+  border:1px solid #7189a6!important;
+  box-shadow:inset 0 0 0 1px #ffffffaa,0 1px 3px #0008!important;
+}
+.cell.track-cell.safe:not(.start){
+  background:linear-gradient(145deg,#d9faff,#83c8ed 52%,#c6eaff)!important;
+}
+.cell.start{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 88%,#ffffff),color-mix(in srgb,var(--tc) 78%,#172b46))!important;
+  border:2px solid #e8f7ff!important;
+  box-shadow:inset 0 0 0 1px #17243a88,0 0 12px color-mix(in srgb,var(--tc) 58%,transparent)!important;
+}
+.cell.start::after{color:#071326!important;font-size:calc(var(--bs) / 15 * .42)!important}
+.cell.lane:not(.yard-cell){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 82%,#ffffff),color-mix(in srgb,var(--tc) 64%,#071326))!important;
+  border:1px solid color-mix(in srgb,var(--tc) 80%,#dff6ff)!important;
+  box-shadow:inset 0 0 0 1px #ffffff55,0 0 8px color-mix(in srgb,var(--tc) 25%,transparent)!important;
+}
+.center-art{
+  border:2px solid #91dfff!important;
+  background:conic-gradient(from -45deg,#1267d8 0 25%,#152c4b 25% 50%,#168bd8 50% 75%,#243d61 75% 100%)!important;
+  box-shadow:inset 0 0 0 2px #dff8ff55,0 0 18px #078dff66!important;
+}
+.board-mark{
+  inset:18%!important;
+  border:1px solid #b5f5ff!important;
+  border-radius:24%!important;
+  background:radial-gradient(circle at 35% 20%,#193b60,#030a16 72%)!important;
+  box-shadow:0 0 14px #28cfffcc,0 0 0 2px #07101f!important;
+}
+.board-mark img{width:88%!important;height:88%!important;object-fit:contain}
+.token{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  filter:drop-shadow(0 3px 3px #000b)!important;
+}
+.token.home-token::before{
+  inset:5%!important;border-width:2px!important;
+  box-shadow:inset 0 2px 5px #ffffff88,inset 0 -4px 7px #0008,0 3px 6px #0008,0 0 10px color-mix(in srgb,var(--tc) 48%,transparent)!important;
+}
+.token .piece-figure{
+  inset:0!important;width:100%!important;height:100%!important;
+  filter:drop-shadow(0 2px 2px #000b)!important;
+}
+@media(max-width:420px){
+  .board{border-radius:13px}
+}
