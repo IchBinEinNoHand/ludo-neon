@@ -106,3 +106,22 @@ test("finished pieces and invalid rolls cannot move", () => {
 });
 
 console.log(`BEYER LUDO Regeltests: ${checks} Prüfungen erfolgreich.`);
+
+test("the 15x15 board has 52 unique track cells and four six-cell home lanes", () => {
+  const { TRACK_PATH, HOME_LANES, HOME_SLOTS, START_INDEX, SAFE_SQUARES, STAR_SQUARES } = Rules;
+  assert.equal(TRACK_PATH.length, 52);
+  assert.equal(new Set(TRACK_PATH.map(([r,c]) => r + "-" + c)).size, 52);
+  for (const [r,c] of TRACK_PATH) {
+    assert.ok(Number.isInteger(r) && Number.isInteger(c) && r >= 0 && r < 15 && c >= 0 && c < 15);
+  }
+  for (const color of Rules.COLORS) {
+    assert.equal(HOME_LANES[color].length, 6);
+    assert.equal(HOME_SLOTS[color].length, 4);
+    assert.equal(TRACK_PATH[START_INDEX[color]].length, 2);
+    for (const [r,c] of [...HOME_LANES[color], ...HOME_SLOTS[color]]) {
+      assert.ok(r >= 0 && r < 15 && c >= 0 && c < 15);
+    }
+  }
+  assert.deepEqual([...STAR_SQUARES], [8, 21, 34, 47]);
+  assert.deepEqual([...SAFE_SQUARES].sort((a,b) => a-b), [0, 8, 13, 21, 26, 34, 39, 47]);
+});
