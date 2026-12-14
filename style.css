@@ -660,3 +660,53 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 @media(max-width:420px){
   .board{border-radius:13px}
 }
+
+
+/* Classic Ludo finish: four unmistakable home triangles around the hub. */
+.center-art{
+  grid-row:7/span 3!important;
+  grid-column:7/span 3!important;
+  position:relative!important;
+  overflow:hidden!important;
+  border:2px solid #c9e8ff!important;
+  background:
+    conic-gradient(from -45deg,
+      #e83e5d 0deg 90deg,
+      #19b981 90deg 180deg,
+      #267fe0 180deg 270deg,
+      #e5b72d 270deg 360deg)!important;
+  box-shadow:inset 0 0 0 2px #ffffff55,0 0 18px #138cff55!important;
+}
+.board-mark{
+  inset:34%!important;
+  border:2px solid #c5f6ff!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,#263d5a,#07101f 72%)!important;
+  box-shadow:0 0 12px #42dcffbb,0 0 0 2px #07101f!important;
+  z-index:4!important;
+}
+.board-mark img{width:78%!important;height:78%!important;object-fit:contain!important}
+.cell.yard-cell{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 24%,#14243b),color-mix(in srgb,var(--tc) 13%,#081326))!important;
+  border:1px solid color-mix(in srgb,var(--tc) 42%,#9bbce0)!important;
+}
+.cell.home-pad{
+  background:linear-gradient(145deg,#dce8f5,#8fa8c5)!important;
+  border:1px solid #6c86a5!important;
+  box-shadow:inset 0 0 0 2px #ffffff66!important;
+}
+.cell.home-slot{
+  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tc) 80%,#ffffff),color-mix(in srgb,var(--tc) 72%,#14243b))!important;
+  border:2px solid #f3f8ff!important;
+  border-radius:50%!important;
+  box-shadow:inset 0 2px 6px #ffffff88,inset 0 -4px 7px #0007,0 2px 5px #0009!important;
+}
+.cell.track-cell{
+  background:linear-gradient(145deg,#f7fbff,#c5d5e7 52%,#edf5ff)!important;
+  border:1px solid #7891ad!important;
+  box-shadow:inset 0 0 0 1px #ffffffcc,0 1px 3px #0008!important;
+}
+.cell.track-cell.safe:not(.start){
+  background:linear-gradient(145deg,#dffaff,#8dd5f3 52%,#d1efff)!important;
+  box-shadow:inset 0 0 0 1px #ffffffdd,0 0 9px #35cfff66!important;
+}
