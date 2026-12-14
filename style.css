@@ -732,3 +732,84 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
   box-shadow:0 0 14px #42dcffcc,0 0 0 2px #07101f!important;
 }
 .board-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
+
+
+/* BEYER LUDO — complete classic board skin, replacing layered experimental overrides */
+.board{
+  --pad:3.2%;
+  border:3px solid #d5e5f6!important;
+  border-radius:16px!important;
+  background:#e9eef5!important;
+  box-shadow:inset 0 0 0 2px #172b45,0 0 0 2px #30496c,0 16px 34px #000b!important;
+  overflow:hidden!important;
+}
+.board-grid,.token-layer{inset:var(--pad)!important}
+.cell{
+  min-width:0!important;min-height:0!important;
+  border:1px solid #9aa9bb!important;
+  border-radius:0!important;
+  background:#f7f9fc!important;
+  box-shadow:none!important;
+  color:#18263a!important;
+}
+.cell:not(.yard-cell):not(.track-cell):not(.lane):not(.start){
+  background:transparent!important;border-color:transparent!important;
+}
+.cell.yard-cell{
+  border-color:#ffffff45!important;
+  background:var(--yard-color)!important;
+}
+.cell.yard-cell.c-yellow{--yard-color:#e8bd32!important}
+.cell.yard-cell.c-red{--yard-color:#e64b66!important}
+.cell.yard-cell.c-green{--yard-color:#22b987!important}
+.cell.yard-cell.c-blue{--yard-color:#3989df!important}
+.cell.home-pad{
+  background:#f8fafc!important;
+  border:1px solid #aeb9c8!important;
+}
+.cell.home-slot{
+  border:3px solid var(--tc)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle,#ffffff 0 48%,color-mix(in srgb,var(--tc) 22%,#ffffff) 50% 100%)!important;
+  box-shadow:inset 0 0 0 2px #ffffff,0 1px 3px #14243a55!important;
+}
+.cell.track-cell{
+  background:#fbfcfe!important;
+  border:1px solid #9aa9bb!important;
+}
+.cell.track-cell.safe:not(.start){
+  background:#d8f4ff!important;
+  box-shadow:inset 0 0 0 2px #6cc9ed!important;
+}
+.cell.start{
+  border:2px solid #ffffff!important;
+  background:var(--tc)!important;
+  box-shadow:inset 0 0 0 1px #17243a33!important;
+}
+.cell.start::after{color:#17243a!important;text-shadow:none!important}
+.cell.lane:not(.yard-cell){
+  background:var(--tc)!important;
+  border:1px solid #ffffffaa!important;
+  box-shadow:inset 0 0 0 1px #17243a12!important;
+}
+.cell.lane.c-yellow{--tc:#e8bd32!important}
+.cell.lane.c-red{--tc:#e64b66!important}
+.cell.lane.c-green{--tc:#22b987!important}
+.cell.lane.c-blue{--tc:#3989df!important}
+.center-art{
+  grid-row:7/span 3!important;grid-column:7/span 3!important;
+  border:2px solid #ffffff!important;
+  background:conic-gradient(from -45deg,#e64b66 0 25%,#22b987 25% 50%,#3989df 50% 75%,#e8bd32 75% 100%)!important;
+  box-shadow:inset 0 0 0 1px #152b46,0 0 0 1px #72849a!important;
+  overflow:hidden!important;
+}
+.board-mark{
+  inset:34%!important;
+  border:2px solid #d5faff!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,#1d3d60,#07101f 72%)!important;
+  box-shadow:0 2px 8px #0008,0 0 10px #36d8ff88!important;
+}
+.board-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
+.token{filter:drop-shadow(0 2px 2px #0008)!important}
+.token.home-token::before{inset:7%!important;border-width:2px!important}
