@@ -35,10 +35,13 @@
     green: Object.freeze([[11,11],[11,13],[13,11],[13,13]].map(Object.freeze)),
   });
   const HOME_LANES = Object.freeze({
-    yellow: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7]].map(Object.freeze)),
-    red: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9]].map(Object.freeze)),
-    green: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7]].map(Object.freeze)),
-    blue: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5]].map(Object.freeze)),
+    // Each lane begins immediately after that color completes its 52-cell lap:
+    // yellow enters from the west, red from the north, green from the east,
+    // and blue from the south. The final square touches its matching goal wedge.
+    yellow: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5]].map(Object.freeze)),
+    red: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7]].map(Object.freeze)),
+    green: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9]].map(Object.freeze)),
+    blue: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7]].map(Object.freeze)),
   });
   // Finished pieces rest in the central triangle that points toward their yard.
   const CENTER_GOAL_SLOTS = Object.freeze({

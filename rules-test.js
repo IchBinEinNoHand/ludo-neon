@@ -122,10 +122,10 @@ test("the 15x15 board has 52 unique track cells and four five-cell home lanes", 
   }
   assert.deepEqual(diagonalTurns, [4, 17, 30, 43], "only the four classic corner turns are diagonal");
   const expectedLanes = {
-    yellow: [[1,7],[2,7],[3,7],[4,7],[5,7]],
-    red: [[7,13],[7,12],[7,11],[7,10],[7,9]],
-    green: [[13,7],[12,7],[11,7],[10,7],[9,7]],
-    blue: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+    yellow: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+    red: [[1,7],[2,7],[3,7],[4,7],[5,7]],
+    green: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+    blue: [[13,7],[12,7],[11,7],[10,7],[9,7]],
   };
   for (const color of Rules.COLORS) {
     assert.equal(HOME_LANES[color].length, 5);
@@ -158,7 +158,7 @@ test("classic board geometry maps all four starts and home lanes to their matchi
     yellow: [6, 1], red: [1, 8], green: [8, 13], blue: [13, 6],
   };
   const expectedLaneEnds = {
-    yellow: [5, 7], red: [7, 9], green: [9, 7], blue: [7, 5],
+    yellow: [7, 5], red: [5, 7], green: [7, 9], blue: [9, 7],
   };
   const expectedYards = {
     yellow: [[1,1],[1,3],[3,1],[3,3]],
@@ -170,6 +170,22 @@ test("classic board geometry maps all four starts and home lanes to their matchi
     assert.deepEqual(TRACK_PATH[START_INDEX[color]], expectedStarts[color], color + " start");
     assert.deepEqual(HOME_LANES[color].at(-1), expectedLaneEnds[color], color + " home lane endpoint");
     assert.deepEqual(HOME_SLOTS[color], expectedYards[color], color + " yard");
+
+    const predecessor = TRACK_PATH[(START_INDEX[color] + Rules.TRACK_LENGTH - 1) % Rules.TRACK_LENGTH];
+    const laneEntry = HOME_LANES[color][0];
+    assert.deepEqual(
+      [Math.abs(predecessor[0] - laneEntry[0]), Math.abs(predecessor[1] - laneEntry[1])],
+      [1, 1],
+      color + " completes its lap directly into its own lane",
+    );
+
+    const laneEnd = HOME_LANES[color].at(-1);
+    const goal = Rules.CENTER_GOAL_SLOTS[color];
+    assert.deepEqual(
+      [Math.abs(laneEnd[0] - goal[0]), Math.abs(laneEnd[1] - goal[1])],
+      [1, 1],
+      color + " lane ends next to its matching center wedge",
+    );
   }
   assert.deepEqual(TRACK_PATH[0], [6,1]);
   assert.deepEqual(TRACK_PATH[13], [1,8]);
