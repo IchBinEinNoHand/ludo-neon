@@ -388,9 +388,9 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .token{
   background:transparent;border:0;box-shadow:none;
   filter:drop-shadow(0 2px 2px #0008);
-  transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--s,1)) translateY(-2px);
+  transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--s,1));
 }
-.token.home-token{isolation:isolate;background:none;border:0;box-shadow:none}
+.token.home-token{--s:1;isolation:isolate;background:none;border:0;box-shadow:none}
 .token.home-token::before{
   content:"";display:block;position:absolute;inset:7%;z-index:0;pointer-events:none;border-radius:50%;
   background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 48%,#ffffff),var(--tc) 58%,color-mix(in srgb,var(--tc) 75%,#000));

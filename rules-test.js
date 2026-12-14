@@ -137,7 +137,7 @@ test("the 15x15 board has 52 unique track cells and four five-cell home lanes", 
     }
     assert.ok(!HOME_LANES[color].some(([r,c]) => r >= 6 && r <= 8 && c >= 6 && c <= 8), color + " lane stays outside center");
   }
-  assert.deepEqual(CENTER_GOAL_SLOTS, { yellow: [6,6], red: [6,8], green: [8,8], blue: [8,6] });
+  assert.deepEqual(CENTER_GOAL_SLOTS, { yellow: [7,6], red: [6,7], green: [7,8], blue: [8,7] });
   assert.deepEqual([...STAR_SQUARES], [8, 21, 34, 47]);
   assert.deepEqual([...SAFE_SQUARES].sort((a,b) => a-b), [0, 8, 13, 21, 26, 34, 39, 47]);
 
@@ -181,10 +181,10 @@ test("classic board geometry maps all four starts and home lanes to their matchi
 
     const laneEnd = HOME_LANES[color].at(-1);
     const goal = Rules.CENTER_GOAL_SLOTS[color];
-    assert.deepEqual(
-      [Math.abs(laneEnd[0] - goal[0]), Math.abs(laneEnd[1] - goal[1])],
-      [1, 1],
-      color + " lane ends next to its matching center wedge",
+    assert.equal(
+      Math.abs(laneEnd[0] - goal[0]) + Math.abs(laneEnd[1] - goal[1]),
+      1,
+      color + " lane ends beside its matching center wedge",
     );
   }
   assert.deepEqual(TRACK_PATH[0], [6,1]);
@@ -193,12 +193,15 @@ test("classic board geometry maps all four starts and home lanes to their matchi
   assert.deepEqual(TRACK_PATH[39], [13,6]);
 });
 
-test("the four center triangles point to their matching home corners", () => {
+test("the center goal faces each matching home lane", () => {
   assert.deepEqual(Rules.CENTER_TRIANGLES, {
-    yellow: [[0,0],[50,0],[0,50]],
-    red: [[100,0],[100,50],[50,0]],
-    green: [[100,100],[50,100],[100,50]],
-    blue: [[0,100],[0,50],[50,100]],
+    yellow: [[0,0],[0,100],[50,50]],
+    red: [[0,0],[100,0],[50,50]],
+    green: [[100,0],[100,100],[50,50]],
+    blue: [[0,100],[100,100],[50,50]],
+  });
+  assert.deepEqual(Rules.CENTER_GOAL_SLOTS, {
+    yellow: [7,6], red: [6,7], green: [7,8], blue: [8,7],
   });
 });
 

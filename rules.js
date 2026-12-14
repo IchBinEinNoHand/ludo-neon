@@ -43,20 +43,20 @@
     green: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9]].map(Object.freeze)),
     blue: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7]].map(Object.freeze)),
   });
-  // Finished pieces rest in the central triangle that points toward their yard.
+  // Finished pieces rest in the center wedge reached by their home lane.
   const CENTER_GOAL_SLOTS = Object.freeze({
-    yellow: Object.freeze([6,6]),
-    red: Object.freeze([6,8]),
-    green: Object.freeze([8,8]),
-    blue: Object.freeze([8,6]),
+    yellow: Object.freeze([7,6]),
+    red: Object.freeze([6,7]),
+    green: Object.freeze([7,8]),
+    blue: Object.freeze([8,7]),
   });
-  // SVG points are [x, y] in a 100x100 central goal. Each triangle's tip
-  // faces its matching home corner: yellow TL, red TR, green BR, blue BL.
+  // SVG points are [x, y] in a 100x100 central goal. Each color is aligned
+  // with its home lane; the wide side faces the lane and the tip meets center.
   const CENTER_TRIANGLES = Object.freeze({
-    yellow: Object.freeze([[0,0],[50,0],[0,50]].map(Object.freeze)),
-    red: Object.freeze([[100,0],[100,50],[50,0]].map(Object.freeze)),
-    green: Object.freeze([[100,100],[50,100],[100,50]].map(Object.freeze)),
-    blue: Object.freeze([[0,100],[0,50],[50,100]].map(Object.freeze)),
+    yellow: Object.freeze([[0,0],[0,100],[50,50]].map(Object.freeze)),
+    red: Object.freeze([[0,0],[100,0],[50,50]].map(Object.freeze)),
+    green: Object.freeze([[100,0],[100,100],[50,50]].map(Object.freeze)),
+    blue: Object.freeze([[0,100],[100,100],[50,50]].map(Object.freeze)),
   });
   const STAR_SQUARES = Object.freeze([8, 21, 34, 47]);
 
