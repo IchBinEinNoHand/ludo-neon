@@ -43,7 +43,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - run: npx cap sync android
       - run: chmod +x android/gradlew && android/gradlew -p android --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4

@@ -25,7 +25,7 @@ Der Regeltest prüft die vom Spiel verwendete Regel-Engine. Der Build legt das i
 
 ## Android
 
-Node.js 24, Java 21 und das Android SDK mit Plattform 37 und Build-Tools 37 werden zum Kompilieren benötigt.
+Node.js 24, Java 21 und das Android SDK mit Plattform 36 und Build-Tools 36 werden zum Kompilieren benötigt.
 
 ~~~sh
 npm ci
