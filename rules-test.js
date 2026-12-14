@@ -1,18 +1,108 @@
-// Lightweight rule checks for LUDO NEON v0.4 (run: node rules-test.js)
-const startIndex={red:0,blue:13,yellow:26,green:39};
-const players=[
- {color:"red",pieces:[0,3,3,-1]},
- {color:"blue",pieces:[-1,-1,-1,-1]},
- {color:"yellow",pieces:[-1,-1,-1,-1]},
- {color:"green",pieces:[-1,-1,-1,-1]}
-];
-function countOnTrack(abs){let count=0;for(const q of players)for(const x of q.pieces){if(x>=0&&x<52&&(startIndex[q.color]+x)%52===abs)count++;}return count;}
-function legal(p,i,d){const pos=p.pieces[i];if(pos===-1)return d===6;if(pos+d>57)return false;for(let step=1;step<=d;step++){const progress=pos+step;if(progress>=52)break;const abs=(startIndex[p.color]+progress)%52;if(countOnTrack(abs)>=2)return false;}return true;}
-const assert=(v,m)=>{if(!v)throw Error(m)};
-assert(legal(players[0],1,6),"Figur aus dem Haus benötigt eine 6");
-assert(!legal(players[0],0,1)===false,"normale Bewegung auf freiem Feld muss möglich sein");
-players[0].pieces[1]=3;
-assert(!legal(players[0],0,3),"Doppelfiguren-Blockade darf nicht übersprungen werden");
-assert(!legal(players[0],0,57),"Ziel darf nicht überwürfelt werden");
-assert(legal(players[0],0,1),"freie Bewegung vor Blockade muss möglich sein");
-console.log("LUDO NEON Regeltests: 5 Prüfungen erfolgreich.");
+// Deterministic checks against the same engine used by the game UI.
+const assert = require("node:assert/strict");
+const Rules = require("./rules.js");
+
+let checks = 0;
+function test(name, fn) {
+  fn();
+  checks++;
+  console.log(`✓ ${name}`);
+}
+function game(...players) { return players.map(([color, ...pieces]) => ({ color, pieces })); }
+function p(color, pieces = [-1, -1, -1, -1]) { return { color, pieces }; }
+
+test("only two or four players and opposite colors for two players", () => {
+  assert.deepEqual(Rules.colorsForPlayerCount(2), ["yellow", "green"]);
+  assert.deepEqual(Rules.colorsForPlayerCount(4), ["yellow", "red", "green", "blue"]);
+  assert.throws(() => Rules.colorsForPlayerCount(3), RangeError);
+});
+
+test("a six starts a piece and other rolls do not", () => {
+  const players = [p("yellow"), p("green")];
+  assert.deepEqual(Rules.validMoves(players, 0, 5), []);
+  assert.deepEqual(Rules.validMoves(players, 0, 6), [0, 1, 2, 3]);
+  assert.equal(Rules.applyMove(players, 0, 0, 6).to, 0);
+});
+
+test("the starting square cannot be entered when two pieces blockade it", () => {
+  const players = [p("yellow"), p("red", [39, 39, -1, -1])];
+  assert.equal(Rules.legal(players, 0, 0, 6), false);
+});
+
+test("a blockade cannot be crossed or entered", () => {
+  const players = [p("yellow", [0, -1, -1, -1]), p("red", [40, 40, -1, -1])];
+  assert.equal(Rules.legal(players, 0, 0, 2), false);
+  players[1].pieces = [41, 41, -1, -1];
+  assert.equal(Rules.legal(players, 0, 0, 2), false);
+});
+
+test("a clear path remains legal", () => {
+  const players = [p("yellow", [0, -1, -1, -1]), p("red")];
+  assert.deepEqual(Rules.validMoves(players, 0, 2), [0]);
+});
+
+test("the goal requires an exact roll", () => {
+  const players = [p("yellow", [56, -1, -1, -1]), p("green")];
+  assert.equal(Rules.legal(players, 0, 0, 1), true);
+  assert.equal(Rules.legal(players, 0, 0, 2), false);
+  assert.equal(Rules.applyMove(players, 0, 0, 1).won, false);
+});
+
+test("a player wins after bringing all four pieces home", () => {
+  const players = [p("yellow", [57, 57, 57, 56]), p("green")];
+  const result = Rules.applyMove(players, 0, 3, 1);
+  assert.equal(result.to, 57);
+  assert.equal(result.won, true);
+  assert.equal(result.bonus, false);
+});
+
+test("an opponent on an unprotected square is sent home", () => {
+  const players = [p("yellow", [0, -1, -1, -1]), p("red", [40, -1, -1, -1])];
+  const result = Rules.applyMove(players, 0, 0, 1);
+  assert.equal(result.captured, 1);
+  assert.equal(result.bonus, true);
+  assert.equal(players[1].pieces[0], -1);
+});
+
+test("an opponent on a safe star square is not captured", () => {
+  const players = [p("yellow", [7, -1, -1, -1]), p("red", [47, -1, -1, -1])];
+  const result = Rules.applyMove(players, 0, 0, 1);
+  assert.equal(result.to, 8);
+  assert.equal(result.captured, 0);
+  assert.equal(players[1].pieces[0], 47);
+});
+
+test("start squares are safe from capture", () => {
+  const players = [p("yellow", [0, -1, -1, -1]), p("red", [38, -1, -1, -1])];
+  const result = Rules.applyMove(players, 1, 0, 1);
+  assert.equal(result.to, 39);
+  assert.equal(result.captured, 0);
+  assert.equal(players[0].pieces[0], 0);
+});
+
+test("a six earns another roll", () => {
+  const players = [p("yellow"), p("green")];
+  assert.equal(Rules.applyMove(players, 0, 0, 6).bonus, true);
+});
+
+test("the third consecutive six forfeits the turn", () => {
+  assert.deepEqual(Rules.resolveSixStreak(0, 6), { sixCount: 1, forfeitsTurn: false });
+  assert.deepEqual(Rules.resolveSixStreak(1, 6), { sixCount: 2, forfeitsTurn: false });
+  assert.deepEqual(Rules.resolveSixStreak(2, 6), { sixCount: 0, forfeitsTurn: true });
+  assert.deepEqual(Rules.resolveSixStreak(2, 4), { sixCount: 0, forfeitsTurn: false });
+});
+
+test("turn order wraps for both supported player counts", () => {
+  assert.equal(Rules.nextTurn(1, 2), 0);
+  assert.equal(Rules.nextTurn(3, 4), 0);
+  assert.throws(() => Rules.nextTurn(0, 3), RangeError);
+});
+
+test("finished pieces and invalid rolls cannot move", () => {
+  const players = [p("yellow", [57, 0, -1, -1]), p("green")];
+  assert.equal(Rules.legal(players, 0, 0, 6), false);
+  assert.deepEqual(Rules.validMoves(players, 0, 0), []);
+  assert.throws(() => Rules.applyMove(players, 0, 0, 6), /nicht erlaubt/);
+});
+
+console.log(`BEYER LUDO Regeltests: ${checks} Prüfungen erfolgreich.`);

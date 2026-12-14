@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#05070f">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="LUDO NEON – werbefreies Würfelspiel für 2 bis 4 Spieler, lokal oder online.">
+<meta name="description" content="BEYER LUDO 1.0 – das klassische Neon-Würfelspiel für zwei oder vier Spieler, lokal oder online. Kostenlos, ohne Werbung und ohne In-App-Käufe.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LUDO NEON">
+<meta name="apple-mobile-web-app-title" content="BEYER LUDO">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
 
 <link rel="stylesheet" href="style.css">
-<title>LUDO NEON</title>
+<title>BEYER LUDO · Neon Edition 1.0</title>
 </head>
 <body>
 <div class="app" id="app">
@@ -23,7 +25,7 @@
 <!-- ============ STARTSEITE ============ -->
 <section id="home" class="screen screen-home" aria-labelledby="homeTitle">
   <header class="home-top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><b>LUDO <em>NEON</em></b><small>PLAY TOGETHER</small></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><b>BEYER <em>LUDO</em></b><small>NEON EDITION · 1.0</small></div></div>
     <div class="top-pill"><i aria-hidden="true"></i><span>WERBEFREI</span></div>
   </header>
 
@@ -39,7 +41,7 @@
       <div class="hb-yard green"><i></i><i></i><i></i><i></i></div>
       <div class="hb-yard yellow"><i></i><i></i><i></i><i></i></div>
       <div class="hb-cross"></div>
-      <div class="mini-center">✦</div>
+      <div class="mini-center">B</div>
     </div>
   </div>
 
@@ -65,7 +67,7 @@
       <div class="features"><span>✦ 2 oder 4 Spieler</span><span>✦ Ohne Werbung</span><span>✦ Klassische Regeln</span></div>
       <button id="rulesHome" class="link-btn">Spielregeln</button>
     </div>
-    <footer class="footer">LUDO NEON <span>·</span> Ein unabhängiges Fanprojekt</footer>
+    <footer class="footer">BEYER LUDO 1.0 <span>·</span> Ohne Werbung, Abos oder In-App-Käufe</footer>
   </div>
 </section>
 
@@ -157,7 +159,7 @@
   </div>
   <div class="flow-footer">
     <button id="startOnlineGame" class="btn btn-primary btn-lg btn-block">Spiel starten <span aria-hidden="true">→</span></button>
-    <p class="feedback" id="lobbyMessage" role="status" aria-live="polite">Der Gastgeber startet die Online-Partie, sobald mindestens zwei Spieler im Raum sind.</p>
+    <p class="feedback" id="lobbyMessage" role="status" aria-live="polite">Der Gastgeber startet die Partie, wenn alle Plätze eines Zwei- oder Vier-Spieler-Raums belegt sind.</p>
   </div>
 </section>
 
@@ -218,10 +220,11 @@
 
 <template id="rulesTemplate">
   <ul class="rules-list">
-    <li><b>Start:</b> Eine 6 bringt eine Figur aus dem Haus auf dein Startfeld.</li>
+    <li><b>Spieler:</b> BEYER LUDO wird mit genau zwei oder vier Personen gespielt. Im Zweierspiel stehen Gelb und Grün gegenüber.</li>
+    <li><b>Start:</b> Eine 6 bringt eine Figur aus dem Haus auf dein Startfeld. Ein doppelt besetztes Feld sperrt den Start.</li>
     <li><b>Bonuswurf:</b> Nach einer 6, nach dem Schlagen einer Figur oder wenn eine Figur ins Ziel kommt, darfst du nochmal würfeln.</li>
     <li><b>Drei Sechsen</b> hintereinander beenden deinen Zug.</li>
-    <li><b>Schlagen:</b> Landest du auf einer gegnerischen Figur, wird sie nach Hause geschickt – außer auf sicheren Feldern <span class="rule-star">✦</span> und Startfeldern.</li>
+    <li><b>Schlagen:</b> Landest du auf gegnerischen Figuren auf einem unsicheren Feld, müssen sie zurück ins Haus. Sterne und Startfelder sind sicher.</li>
     <li><b>Blockade:</b> Zwei Figuren auf einem Feld bilden eine Blockade. Sie darf weder betreten noch übersprungen werden.</li>
     <li><b>Ziel:</b> Nach einer Runde geht es über den farbigen Zielweg ins Zentrum. Ins Ziel muss exakt gewürfelt werden.</li>
     <li><b>Sieg:</b> Wer zuerst alle vier Figuren ins Ziel bringt, gewinnt.</li>
@@ -230,6 +233,11 @@
 </template>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="orientation-guard" role="status" aria-live="polite">
+  <span aria-hidden="true">↻</span>
+  <b>Bitte Hochformat verwenden</b>
+  <small>BEYER LUDO ist für das Spielen im Hochformat gestaltet.</small>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rules.js"></script>

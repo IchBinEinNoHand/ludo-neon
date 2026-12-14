@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const screens=["home","setup","online","lobby","game"];
-const colors=["yellow","red","green","blue"], colorNames={red:"Rot",blue:"Blau",green:"Grün",yellow:"Gelb"};
+const colors=LudoRules.COLORS, colorNames={red:"Rot",blue:"Blau",green:"Grün",yellow:"Gelb"};
 let players=[],turn=0,dice=0,finished=false,validMoves=[],sixCount=0;
 const path=[];
 for(let c=1;c<=5;c++)path.push([6,c]);
@@ -15,8 +15,6 @@ path.push([14,7],[14,6]);
 for(let r=13;r>=9;r--)path.push([r,6]);
 for(let c=5;c>=0;c--)path.push([8,c]);
 path.push([7,0],[6,0]);
-const startIndex={yellow:0,red:13,green:26,blue:39};
-const safeSquares=new Set([0,8,13,21,26,34,39,47]); // all protected squares for game logic
 const starSquares=new Set([8,21,34,47]); // only the four visible star fields
 const homes={
  yellow:[[1,1],[1,3],[3,1],[3,3]], red:[[1,11],[1,13],[3,11],[3,13]],
@@ -29,7 +27,7 @@ const lanes={
  blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 };
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
-function selectedColors(n){return n===2?["yellow","green"]:colors.slice(0,4)}
+function selectedColors(n){return LudoRules.colorsForPlayerCount(n)}
 function makeNameInputs(){let n=+$("playerCount").value;$("names").innerHTML="";selectedColors(n).forEach((c,i)=>{let row=document.createElement("div");row.className="name-row c-"+c;row.innerHTML='<span class="dot"></span><span class="tag">'+colorNames[c]+'</span>';let inp=document.createElement("input");inp.maxLength=20;inp.placeholder=colorNames[c]+" – Spielername";inp.value=colorNames[c];inp.id="name"+i;row.insertBefore(inp,row.lastChild);$("names").append(row);});}
 $("localBtn").onclick=()=>{show("setup");makeNameInputs()};
 $("playerCount").onchange=makeNameInputs;
@@ -71,7 +69,10 @@ async function showLobby(room,players){
  $("lobbyPlayers").innerHTML=players.map((p,i)=>`<div class="lobby-player"><span class="seat">${p.seat}</span><span class="lobby-player-name"></span><span class="host-tag">${p.is_host?"HOST":"SPIELER"}</span></div>`).join("");
  [...$("lobbyPlayers").querySelectorAll(".lobby-player-name")].forEach((el,i)=>el.textContent=players[i].display_name);
  const {data:{session}}=await getSupabase().auth.getSession().catch(()=>({data:{session:null}}));
- $("startOnlineGame").classList.toggle("hidden",!players.some(p=>p.is_host && p.user_id===session?.user?.id));
+ const ready=players.length===room.max_players&&LudoRules.isValidPlayerCount(room.max_players);
+ const isHost=players.some(p=>p.is_host && p.user_id===session?.user?.id);
+ $("startOnlineGame").classList.toggle("hidden",!ready||!isHost);
+ $("lobbyMessage").textContent=ready?"Alle Plätze sind belegt. Der Gastgeber kann die Partie starten.":"Für diese Partie werden genau "+room.max_players+" Spieler benötigt.";
  show("lobby");
 }
 async function refreshLobby(){
@@ -96,7 +97,7 @@ function subscribeToRoom(){
   .subscribe((status)=>{if(status==="CHANNEL_ERROR")$("lobbyMessage").textContent="Lobby-Verbindung unterbrochen. Bitte Seite neu laden.";});
 }
 $("createRoom").onclick=async()=>{
- const button=$("createRoom");button.disabled=true;setOnlineMessage("Verbinde mit LUDO NEON …");
+ const button=$("createRoom");button.disabled=true;setOnlineMessage("Verbinde mit BEYER LUDO …");
  try{
   const name=cleanOnlineName(),client=getSupabase();await ensureGuest();
   const {data,error}=await client.rpc("create_game_room",{p_display_name:name,p_max_players:+$("onlinePlayerCount").value});
@@ -122,8 +123,8 @@ $("joinRoom").onclick=async()=>{
  finally{button.disabled=false;}
 };
 $("shareRoom").onclick=async()=>{
- if(!activeRoom)return;const text=`Spiele LUDO NEON mit mir! Raumcode: ${activeRoom.room_code}`;
- try{if(navigator.share)await navigator.share({title:"LUDO NEON",text});else{await navigator.clipboard.writeText(activeRoom.room_code);$("shareRoom").textContent="Code kopiert ✓";}}
+ if(!activeRoom)return;const text="Spiele BEYER LUDO mit mir! Raumcode: "+activeRoom.room_code;
+ try{if(navigator.share)await navigator.share({title:"BEYER LUDO",text});else{await navigator.clipboard.writeText(activeRoom.room_code);$("shareRoom").textContent="Code kopiert ✓";}}
  catch(e){if(e.name!=="AbortError")setOnlineMessage("Teilen nicht möglich. Code: "+activeRoom.room_code,true);}
 };
 $("backLobby").onclick=()=>show("online");
@@ -138,7 +139,7 @@ async function refreshRemoteGame(){
  players=state.players.map(p=>({color:p.color,name:p.name,pieces:p.pieces.map(Number),user_id:p.user_id}));
  turn=Number(state.turn)||0;dice=state.dice===null?0:Number(state.dice)||0;
  finished=!!state.finished;sixCount=Number(state.six_count)||0;
- validMoves=dice&&!finished?players[turn].pieces.map((_,i)=>i).filter(i=>legal(players[turn],i,dice)):[];
+ validMoves=dice&&!finished?LudoRules.validMoves(players,turn,dice):[];
  render();
  $("onlineGameNote").classList.remove("hidden");
  if(!$("game").classList.contains("hidden"))return;
@@ -170,7 +171,7 @@ function render(){
  const grid=$("boardGrid"),layer=$("tokenLayer");grid.innerHTML="";layer.innerHTML="";
  const trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
  const laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach(p=>laneMap.set(cellKey(...p),color)));
- const startMap=new Map(Object.entries(startIndex).map(([color,i])=>[cellKey(...path[i]),color]));
+ const startMap=new Map(Object.entries(LudoRules.START_INDEX).map(([color,i])=>[cellKey(...path[i]),color]));
 
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
    const el=document.createElement("div");el.className="cell";
@@ -193,25 +194,30 @@ function render(){
    }
    grid.append(el);
  }
- const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");grid.append(center);
+ const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");
+ const mark=document.createElement("span");mark.className="board-mark";
+ const markName=document.createElement("b");markName.textContent="BEYER";mark.append(markName);
+ const markEdition=document.createElement("small");markEdition.textContent="LUDO";mark.append(markEdition);
+ center.append(mark);grid.append(center);
  const stack=new Map();
  players.forEach(p=>p.pieces.forEach((pos,i)=>{
    let coords;
    if(pos===-1)coords=homes[p.color][i];
-   else if(pos<52)coords=path[(startIndex[p.color]+pos)%52];
+   else if(pos<52)coords=path[LudoRules.absOf(p.color,pos)];
    else coords=lanes[p.color][Math.min(pos-52,5)];
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
    const tok=document.createElement("button");
    tok.className="token c-"+p.color+(pos===-1?" home-token":"")+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
    tok.style.setProperty("--x",coords[1]);tok.style.setProperty("--y",coords[0]);
-   if(n){tok.style.setProperty("--dx",(n*18)+"%");tok.style.setProperty("--dy",(-n*18)+"%");tok.style.setProperty("--s",".8");}
-   tok.innerHTML='<span class="piece"></span>';
+   if(n){const offsets=[[18,-18],[-18,18],[18,18],[-18,-18]];const [dx,dy]=offsets[(n-1)%offsets.length];tok.style.setProperty("--dx",dx+"%");tok.style.setProperty("--dy",dy+"%");tok.style.setProperty("--s",n>1?".78":"1");}
+   tok.append(humanFigure(p.color,"piece-"+players.indexOf(p)+"-"+i));
    tok.setAttribute("aria-label",p.name+" – Figur "+(i+1));tok.onclick=()=>move(i);layer.append(tok);
  }));
  let p=players[turn];$("turnName").textContent=p.name;$("turnColor").textContent=colorNames[p.color].toUpperCase();
  $("game").style.setProperty("--pc",hex[p.color]);
  $("status").textContent=finished?"Spiel beendet":validMoves.length?"Wähle eine markierte Figur":dice?"Kein Zug möglich":"Warte auf den Würfel";
  $("passOnlineTurn").classList.toggle("hidden",!(remoteGame&&dice&&!finished&&validMoves.length===0));
+ $("passOnlineTurn").textContent=dice===6?"Noch einmal würfeln":"Zug überspringen";
  $("newGame").disabled=remoteGame;
  $("prompt").textContent=validMoves.length?"Welche Figur ziehst du?":"Bereit?";
  $("subPrompt").textContent=dice?`Du hast eine ${dice} gewürfelt.`:"Würfle, um deinen Zug zu beginnen.";
@@ -221,25 +227,38 @@ function render(){
  [...$("playerStrip").querySelectorAll(".pc-name")].forEach((el,i)=>el.textContent=players[i].name);
 }
 function setDice(v){const d=$("dice");d.dataset.value=v||5;d.classList.toggle("idle",!v);}
-function countOnTrack(abs){
- let count=0;
- for(const q of players)for(const x of q.pieces){
-   if(x>=0&&x<52&&(startIndex[q.color]+x)%52===abs)count++;
- }
- return count;
-}
-function legal(p,i,d){
- const pos=p.pieces[i];
- if(pos===-1)return d===6;
- if(pos+d>57)return false; // ins Ziel muss exakt gewürfelt werden
- // Doppelfiguren bilden eine Blockade. Sie darf weder betreten noch übersprungen werden.
- for(let step=1;step<=d;step++){
-   const progress=pos+step;
-   if(progress>=52)break; // der eigene Zielweg ist separat
-   const abs=(startIndex[p.color]+progress)%52;
-   if(countOnTrack(abs)>=2)return false;
- }
- return true;
+const piecePaint={
+ yellow:["#ffd331","#fff2a1","#a65b00"],red:["#ff365d","#ffbdcc","#82152f"],
+ green:["#18d498","#b0ffe4","#006c54"],blue:["#258cff","#b9e2ff","#173d91"]
+};
+function humanFigure(color,id){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("class","piece-figure");svg.setAttribute("viewBox","0 0 48 64");
+ svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+ const add=(tag,attrs,parent=svg)=>{const el=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);parent.append(el);return el;};
+ const defs=add("defs",{});
+ const gradient=(name,x2,y2,stops)=>{
+  const g=add("linearGradient",{id:id+"-"+name,x1:"0",y1:"0",x2,y2},defs);
+  stops.forEach(([offset,color])=>add("stop",{offset,"stop-color":color},g));
+ };
+ const [main,light,dark]=piecePaint[color];
+ gradient("cloth","1","1",[["0",light],[".48",main],["1",dark]]);
+ gradient("skin","1","1",[["0","#ffe5c5"],[".62","#e4a77b"],["1","#a95e42"]]);
+ gradient("hair","1","1",[["0","#593a2b"],["1","#211b25"]]);
+ add("ellipse",{cx:"25",cy:"59",rx:"13",ry:"3.5",fill:"#07101e",opacity:".4"});
+ add("path",{d:"M19 43h8l-1 13-4 3-4-3 1-13zm7 0h7l3 13-4 3-5-3-1-13z",fill:"url(#"+id+"-cloth)",stroke:"#ffffff88","stroke-width":".7"});
+ add("path",{d:"M20 53l5 2-1 5-9 1c-1-1 0-3 2-4l3-4zm12 0 5 1 4 5c0 1-2 2-4 1l-7-2 2-5z",fill:"#17243a",stroke:"#ffffff88","stroke-width":".7","stroke-linejoin":"round"});
+ add("path",{d:"M17 25c-3 1-5 5-7 11l-3 7c-.8 2 2 3 3.4 1.7L17 37l4-7zm15 0c3 1 5 5 7 11l3 7c.8 2-2 3-3.4 1.7L32 37l-4-7z",fill:"url(#"+id+"-cloth)",stroke:"#ffffffa8","stroke-width":"1","stroke-linejoin":"round"});
+ add("path",{d:"M17 26c1-3 4-5 8-5s8 2 9 5l2 15-5 5H19l-4-5z",fill:"url(#"+id+"-cloth)",stroke:"#ffffffd0","stroke-width":"1"});
+ add("path",{d:"M22 23h7l1 5-4 3-5-3z",fill:"url(#"+id+"-skin)"});
+ add("ellipse",{cx:"25.5",cy:"14.5",rx:"8.5",ry:"9.5",fill:"url(#"+id+"-skin)",stroke:"#ffffff66","stroke-width":".7"});
+ add("path",{d:"M17 14c.2-7 4-11 9-11 5.2 0 8.5 4 8.5 10-2-2.2-3.4-3.4-5.8-4.1-3.1 2.2-6.4 3.1-11.7 3.6z",fill:"url(#"+id+"-hair)"});
+ add("path",{d:"M19 18c1 4 3 6 6.5 6 3.4 0 5.7-2 6.8-5.5-2.3 1.1-4.3 1-5.7-.5-2.1 1-4.6 1.1-7.6 0z",fill:"#c97757",opacity:".8"});
+ add("ellipse",{cx:"22.5",cy:"15",rx:".8",ry:"1.1",fill:"#283044"});
+ add("ellipse",{cx:"29",cy:"15",rx:".8",ry:"1.1",fill:"#283044"});
+ add("path",{d:"M23 18.5c1.6 1.2 3.3 1.2 4.8 0",fill:"none",stroke:"#874838","stroke-width":".8","stroke-linecap":"round"});
+ add("path",{d:"M19 27c2 2 8 3 12 0",fill:"none",stroke:"#ffffff","stroke-opacity":".48","stroke-width":"1.1"});
+ return svg;
 }
 $("roll").onclick=async()=>{
  if(dice||finished)return;
@@ -251,12 +270,12 @@ $("roll").onclick=async()=>{
  dice=1+Math.floor(Math.random()*6);
  setDice(dice);
  $("dice").classList.remove("rolling");void $("dice").offsetWidth;$("dice").classList.add("rolling");
- if(dice===6)sixCount++;else sixCount=0;
- if(sixCount>=3){
-   $("status").textContent="Drei Sechsen hintereinander – Zug verfällt.";
-   render();setTimeout(()=>{sixCount=0;nextTurn();},1100);return;
+ const streak=LudoRules.resolveSixStreak(sixCount,dice);sixCount=streak.sixCount;
+ if(streak.forfeitsTurn){
+   render();$("status").textContent="Drei Sechsen hintereinander – Zug verfällt.";
+   setTimeout(()=>{sixCount=0;nextTurn();},1100);return;
  }
- validMoves=players[turn].pieces.map((_,i)=>i).filter(i=>legal(players[turn],i,dice));
+ validMoves=LudoRules.validMoves(players,turn,dice);
  if(!validMoves.length){
    $("status").textContent="Kein gültiger Zug.";render();
    setTimeout(()=>{let bonus=dice===6;dice=0;validMoves=[];if(!bonus){sixCount=0;nextTurn();}else render();},900);return;
@@ -270,18 +289,9 @@ async function move(i){
   catch(e){$("status").textContent=e.message||"Zug konnte nicht ausgeführt werden.";}
   return;
  }
- let p=players[turn],pos=p.pieces[i],captured=false;
- p.pieces[i]=pos===-1?0:pos+dice;
- if(p.pieces[i]<52){
-   let abs=(startIndex[p.color]+p.pieces[i])%52;
-   if(!safeSquares.has(abs)){
-     players.filter(q=>q!==p).forEach(q=>q.pieces.forEach((x,j)=>{
-       if(x>=0&&x<52&&(startIndex[q.color]+x)%52===abs){q.pieces[j]=-1;captured=true;}
-     }));
-   }
- }
- let reachedHome=p.pieces[i]===57;
- if(p.pieces.every(x=>x===57)){
+ const p=players[turn],result=LudoRules.applyMove(players,turn,i,dice);
+ const captured=result.captured>0,reachedHome=result.reachedGoal;
+ if(result.won){
    finished=true;dice=0;validMoves=[];render();
    $("status").textContent=p.name+" gewinnt!";
    $("prompt").textContent="🏆 "+p.name+" hat gewonnen!";
@@ -292,7 +302,7 @@ async function move(i){
  if(!bonus){sixCount=0;nextTurn();}
  else{render();$("status").textContent=captured?"Figur geschlagen – Bonuswurf!":reachedHome?"Figur im Ziel – Bonuswurf!":"Sechs gewürfelt – Bonuswurf!";}
 }
-function nextTurn(){dice=0;validMoves=[];sixCount=0;turn=(turn+1)%players.length;render();}
+function nextTurn(){dice=0;validMoves=[];sixCount=0;turn=LudoRules.nextTurn(turn,players.length);render();}
 document.querySelectorAll(".segmented").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button[data-value]");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b?"true":"false"));const inp=$(seg.id==="playerCountSeg"?"playerCount":"onlinePlayerCount");inp.value=b.dataset.value;if(inp.onchange)inp.onchange();}));
 $("leaveGame").onclick=()=>show("home");
 function showRules(){const m=$("modal");$("modalTitle").textContent="Spielregeln";$("modalIcon").textContent="✦";$("modalBody").innerHTML="";$("modalBody").append($("rulesTemplate").content.cloneNode(true));$("modalActions").innerHTML='<button class="btn btn-primary btn-block" data-close>Verstanden</button>';m.classList.remove("hidden");}

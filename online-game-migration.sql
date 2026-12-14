@@ -1,6 +1,68 @@
 -- LUDO NEON v0.6: server-authoritative online game actions
 -- Run this AFTER the existing v0.5 setup in the same Supabase project.
 
+-- New rooms can be either two-player or four-player rooms. NOT VALID keeps
+-- older rows readable while rejecting any new three-player room.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname='game_rooms_two_or_four_check'
+      and conrelid='public.game_rooms'::regclass
+  ) then
+    alter table public.game_rooms
+      add constraint game_rooms_two_or_four_check check (max_players in (2,4)) not valid;
+  end if;
+end
+$$;
+
+-- Keep old three-player rooms from accepting more joins after the 2/4-player
+-- mode change. Existing rooms remain readable until their host closes them.
+create or replace function public.join_game_room(p_room_code text,p_display_name text)
+returns table(room_id uuid,seat integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_room public.game_rooms%rowtype;
+  v_seat integer;
+begin
+  if v_user_id is null then raise exception 'Anmeldung erforderlich'; end if;
+  if char_length(trim(p_display_name)) not between 1 and 20 then
+    raise exception 'Name muss 1 bis 20 Zeichen lang sein';
+  end if;
+  select * into v_room from public.game_rooms
+    where room_code=upper(trim(p_room_code)) for update;
+  if not found then raise exception 'Spielraum nicht gefunden'; end if;
+  if v_room.max_players not in (2,4) then
+    raise exception 'Dieser Spielraum verwendet eine nicht mehr unterstützte Spielerzahl';
+  end if;
+  if v_room.status <> 'waiting' then raise exception 'Spielraum ist nicht mehr offen'; end if;
+
+  select p.seat into v_seat from public.game_players p
+    where p.room_id=v_room.id and p.user_id=v_user_id;
+  if found then return query select v_room.id,v_seat; return; end if;
+
+  select seats.seat into v_seat
+    from generate_series(1,v_room.max_players) as seats(seat)
+    where not exists(
+      select 1 from public.game_players p
+      where p.room_id=v_room.id and p.seat=seats.seat
+    )
+    order by seats.seat limit 1;
+  if v_seat is null then raise exception 'Spielraum ist voll'; end if;
+
+  insert into public.game_players(room_id,user_id,display_name,seat,is_host)
+    values(v_room.id,v_user_id,trim(p_display_name),v_seat,false);
+  return query select v_room.id,v_seat;
+end;
+$$;
+
+revoke all on function public.join_game_room(text,text) from public,anon;
+grant execute on function public.join_game_room(text,text) to authenticated;
+
 create or replace function public.start_game_room(p_room_id uuid)
 returns jsonb
 language plpgsql
@@ -21,14 +83,18 @@ begin
     raise exception 'Nur der Gastgeber kann das Spiel starten';
   end if;
   if v_room.status <> 'waiting' then raise exception 'Das Spiel wurde bereits gestartet'; end if;
+  if v_room.max_players not in (2,4) then raise exception 'Nur Zwei- oder Vier-Spieler-Räume sind erlaubt'; end if;
   select count(*) into v_count from public.game_players where room_id=p_room_id;
-  if v_count < 2 then raise exception 'Mindestens zwei Spieler werden benötigt'; end if;
+  if v_count <> v_room.max_players then raise exception 'Für diese Partie werden genau so viele Spieler wie freie Plätze benötigt'; end if;
 
   select jsonb_agg(jsonb_build_object(
     'user_id', user_id,
     'name', display_name,
     'seat', seat,
-    'color', case seat when 1 then 'red' when 2 then 'blue' when 3 then 'yellow' else 'green' end,
+    'color', case
+      when v_room.max_players=2 then case seat when 1 then 'yellow' else 'green' end
+      else case seat when 1 then 'yellow' when 2 then 'red' when 3 then 'green' else 'blue' end
+    end,
     'is_host', is_host,
     'pieces', jsonb_build_array(-1,-1,-1,-1)
   ) order by seat) into v_players
@@ -140,10 +206,25 @@ begin
   v_player := v_players->v_turn;
   v_piece_pos := (v_player->'pieces'->>p_piece)::integer;
   v_color := v_player->>'color';
-  v_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+  v_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
+  if v_start<0 then raise exception 'Ungültige Spielfarbe'; end if;
 
   if v_piece_pos=-1 then
     if v_dice<>6 then raise exception 'Zum Starten brauchst du eine Sechs'; end if;
+    v_abs := v_start;
+    v_blockers := 0;
+    for v_i in 0..jsonb_array_length(v_players)-1 loop
+      v_color := v_players->v_i->>'color';
+      v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
+      if v_other_start<0 then raise exception 'Ungültige Spielfarbe'; end if;
+      for v_j in 0..3 loop
+        v_other_pos := (v_players->v_i->'pieces'->>v_j)::integer;
+        if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
+          v_blockers := v_blockers+1;
+        end if;
+      end loop;
+    end loop;
+    if v_blockers>=2 then raise exception 'Das Startfeld ist durch eine Blockade gesperrt'; end if;
     v_target := 0;
   else
     v_target := v_piece_pos+v_dice;
@@ -154,7 +235,7 @@ begin
         v_blockers := 0;
         for v_i in 0..jsonb_array_length(v_players)-1 loop
           v_color := v_players->v_i->>'color';
-          v_other_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+          v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
           for v_j in 0..3 loop
             v_other_pos := (v_players->v_i->'pieces'->>v_j)::integer;
             if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
@@ -173,7 +254,7 @@ begin
     v_blockers := 0;
     for v_i in 0..jsonb_array_length(v_players)-1 loop
       v_color := v_players->v_i->>'color';
-      v_other_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+      v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
       for v_j in 0..3 loop
         v_other_pos := (v_players->v_i->'pieces'->>v_j)::integer;
         if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
@@ -192,7 +273,7 @@ begin
     for v_i in 0..jsonb_array_length(v_players)-1 loop
       if v_i<>v_turn then
         v_color := v_players->v_i->>'color';
-        v_other_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+        v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
         for v_j in 0..3 loop
           v_other_pos := (v_players->v_i->'pieces'->>v_j)::integer;
           if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
@@ -273,13 +354,30 @@ begin
   if v_state->'dice' is null or v_state->'dice'='null'::jsonb then raise exception 'Es gibt keinen offenen Würfelwurf'; end if;
   v_dice := (v_state->>'dice')::integer;
   v_color := v_players->v_turn->>'color';
-  v_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+  v_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
+  if v_start<0 then raise exception 'Ungültige Spielfarbe'; end if;
 
   for v_j in 0..3 loop
     v_pos := (v_players->v_turn->'pieces'->>v_j)::integer;
     v_piece_has_move := false;
     if v_pos=-1 then
       v_piece_has_move := (v_dice=6);
+      if v_piece_has_move then
+        v_abs := v_start;
+        v_blockers := 0;
+        for v_i in 0..jsonb_array_length(v_players)-1 loop
+          v_color := v_players->v_i->>'color';
+          v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
+          if v_other_start<0 then raise exception 'Ungültige Spielfarbe'; end if;
+          for v_k in 0..3 loop
+            v_other_pos := (v_players->v_i->'pieces'->>v_k)::integer;
+            if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
+              v_blockers := v_blockers+1;
+            end if;
+          end loop;
+        end loop;
+        if v_blockers>=2 then v_piece_has_move := false; end if;
+      end if;
     elsif v_pos+v_dice<=57 then
       v_piece_has_move := true;
       for v_step in 1..v_dice loop
@@ -288,7 +386,7 @@ begin
           v_blockers := 0;
           for v_i in 0..jsonb_array_length(v_players)-1 loop
             v_color := v_players->v_i->>'color';
-            v_other_start := case v_color when 'red' then 0 when 'blue' then 13 when 'yellow' then 26 else 39 end;
+            v_other_start := case v_color when 'yellow' then 0 when 'red' then 13 when 'green' then 26 when 'blue' then 39 else -1 end;
             for v_k in 0..3 loop
               v_other_pos := (v_players->v_i->'pieces'->>v_k)::integer;
               if v_other_pos>=0 and v_other_pos<52 and (v_other_start+v_other_pos)%52=v_abs then
@@ -303,6 +401,13 @@ begin
     if v_piece_has_move then v_has_move := true; exit; end if;
   end loop;
   if v_has_move then raise exception 'Es gibt noch mindestens einen möglichen Zug'; end if;
+  -- A six still grants another roll, even when every piece is blocked.
+  if v_dice=6 then
+    v_state := jsonb_set(v_state,'{dice}','null'::jsonb);
+    v_state := jsonb_set(v_state,'{revision}',to_jsonb(coalesce((v_state->>'revision')::integer,0)+1));
+    update public.game_states set state=v_state,updated_at=now() where room_id=p_room_id;
+    return v_state;
+  end if;
   v_count := jsonb_array_length(v_players);
   v_state := jsonb_set(v_state,'{turn}',to_jsonb((v_turn+1)%v_count));
   v_state := jsonb_set(v_state,'{dice}','null'::jsonb);

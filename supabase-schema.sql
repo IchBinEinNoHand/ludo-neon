@@ -5,7 +5,7 @@ create table if not exists public.game_rooms (
   id uuid primary key default gen_random_uuid(),
   room_code text not null unique check (room_code ~ '^[A-Z0-9]{6}$'),
   status text not null default 'waiting' check (status in ('waiting','playing','finished')),
-  max_players integer not null default 4 check (max_players between 2 and 4),
+  max_players integer not null default 4 check (max_players in (2,4)),
   created_at timestamptz not null default now()
 );
 
@@ -62,7 +62,7 @@ declare
 begin
   if v_user_id is null then raise exception 'Anmeldung erforderlich'; end if;
   if char_length(trim(p_display_name)) not between 1 and 20 then raise exception 'Name muss 1 bis 20 Zeichen lang sein'; end if;
-  if p_max_players not between 2 and 4 then raise exception 'Ungültige Spieleranzahl'; end if;
+  if p_max_players not in (2,4) then raise exception 'Es sind nur zwei oder vier Spieler erlaubt'; end if;
   loop
     v_code := upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
     exit when not exists (select 1 from public.game_rooms r where r.room_code=v_code);
