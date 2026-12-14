@@ -1,4 +1,4 @@
-const CACHE = "beyer-ludo-brand-v1-0-5";
+const CACHE = "beyer-ludo-brand-v1-0-6";
 const ASSETS = [
   "./",
   "./index.html",
