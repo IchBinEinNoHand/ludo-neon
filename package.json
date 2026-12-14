@@ -1,6 +1,6 @@
 {
   "name": "beyer-ludo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "BEYER LUDO 1.0 — portrait-first Ludo for two or four players",
   "scripts": {
