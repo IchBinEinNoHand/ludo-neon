@@ -12,6 +12,8 @@ const files = [
   "manifest.webmanifest",
   "sw.js",
   "assets/app-icon.svg",
+  "assets/beyer-ludo-icon.svg",
+  "assets/beyer-ludo-lockup.svg",
   "assets/app-icon.png",
   "assets/app-icon-512.png",
   "assets/app-icon-1024.png",
