@@ -384,13 +384,18 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
   border-color:#b9c3cf;
 }
 .cell.yard-cell{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 88%,#ffffff),color-mix(in srgb,var(--tc) 78%,#102038));
-  border-color:color-mix(in srgb,var(--tc) 70%,#ffffff);
-  box-shadow:inset 0 0 0 1px #ffffff66;
+  background:linear-gradient(145deg,#f5f7fa,#e7ebf1);
+  border-color:#bdc7d4;
+  box-shadow:inset 0 0 0 1px #ffffffaa;
 }
 .cell.home-pad{
   background:linear-gradient(145deg,#fbfcfe,#edf1f6);
   border-color:#d5dde7;box-shadow:inset 0 1px 4px #17243a12;
+}
+.cell.home-slot{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 78%,#ffffff),color-mix(in srgb,var(--tc) 88%,#15243a));
+  border:2px solid #ffffff;border-radius:3px;
+  box-shadow:inset 0 0 0 1px #17243a44,0 1px 3px #0002;
 }
 .cell.lane:not(.yard-cell){
   background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 78%,#ffffff),color-mix(in srgb,var(--tc) 88%,#13223a));
@@ -491,3 +496,4 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 @media (prefers-reduced-motion:reduce){
   .token,.token .piece-figure,.dice-btn,.hero-board{animation:none!important;transition:none!important}
 }
+

@@ -1,6 +1,6 @@
 {
   "name": "beyer-ludo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "BEYER LUDO 1.0 — portrait-first Ludo for two or four players",
   "scripts": {
@@ -19,3 +19,4 @@
     "@capacitor/cli": "^9.0.0"
   }
 }
+

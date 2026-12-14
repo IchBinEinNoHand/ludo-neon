@@ -171,6 +171,7 @@ function render(){
  const grid=$("boardGrid"),layer=$("tokenLayer");grid.innerHTML="";layer.innerHTML="";
  const trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
  const laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach(p=>laneMap.set(cellKey(...p),color)));
+ const homeSlotMap=new Map(Object.entries(homes).flatMap(([color,coords])=>coords.map(([r,c])=>[cellKey(r,c),color])));
  const startMap=new Map(Object.entries(LudoRules.START_INDEX).map(([color,i])=>[cellKey(...path[i]),color]));
 
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
@@ -185,6 +186,7 @@ function render(){
        (r>=10&&r<=13&&(c>=10&&c<=13));
      if(inPad)el.classList.add("home-pad");
    }
+   if(homeSlotMap.has(k))el.classList.add("home-slot","c-"+homeSlotMap.get(k));
 
    if(startMap.has(k))el.classList.add("start","c-"+startMap.get(k));
    if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
@@ -310,3 +312,4 @@ $("modal").addEventListener("click",e=>{if(e.target.closest("[data-close]"))$("m
 $("rulesHome").onclick=showRules;$("rulesGame").onclick=showRules;
 makeNameInputs();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+

@@ -1,4 +1,4 @@
-const CACHE = "beyer-ludo-v1-0-2";
+const CACHE = "beyer-ludo-v1-0-3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -39,3 +39,4 @@ self.addEventListener("fetch", (event) => {
   }
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
 });
+
