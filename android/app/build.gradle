@@ -26,7 +26,7 @@ android {
         debug {
             // CI debug APKs use a separate package so they can be installed
             // beside a locally or store-signed production app.
-            applicationIdSuffix ".debug"
+            applicationIdSuffix ".preview"
         }
         release {
             minifyEnabled true
