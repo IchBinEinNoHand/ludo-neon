@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#aebdce"/><stop offset=".68" stop-color="#f8ffff"/><stop offset="1" stop-color="#538cff"/></linearGradient><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#54f5ff"/><stop offset=".5" stop-color="#087dff"/><stop offset="1" stop-color="#1643b8"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="112" fill="#030712"/><rect x="17" y="17" width="478" height="478" rx="100" fill="none" stroke="url(#blue)" stroke-width="8" filter="url(#glow)"/>
+<path d="M256 64 292 112 344 92 330 148 382 174 330 197 256 238 182 197 130 174 182 148 168 92 220 112Z" fill="#09162e" stroke="url(#blue)" stroke-width="9" stroke-linejoin="round"/>
+<path d="M207 164 256 125 305 164 294 205 256 229 218 205Z" fill="none" stroke="url(#chrome)" stroke-width="8"/>
+<g fill="#07142b" stroke="url(#blue)" stroke-width="9"><rect x="66" y="214" width="132" height="132" rx="28" transform="rotate(-16 132 280)"/><rect x="314" y="214" width="132" height="132" rx="28" transform="rotate(16 380 280)"/></g>
+<g fill="#58efff" filter="url(#glow)"><circle cx="112" cy="266" r="10"/><circle cx="145" cy="291" r="10"/><circle cx="165" cy="251" r="10"/><circle cx="350" cy="258" r="10"/><circle cx="383" cy="284" r="10"/><circle cx="400" cy="244" r="10"/></g>
+<path d="M115 362 256 320 397 362 370 423 256 458 142 423Z" fill="#071326" stroke="url(#blue)" stroke-width="8"/>
+<text x="256" y="411" text-anchor="middle" font-family="Arial,sans-serif" font-size="118" font-weight="900" font-style="italic" letter-spacing="-13" fill="url(#chrome)" stroke="#0a1b37" stroke-width="3" paint-order="stroke">BL</text>
+</svg>
