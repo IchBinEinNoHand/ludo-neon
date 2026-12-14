@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.beyer.ludo"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 4
-        versionName "1.0.3"
+        versionCode 5
+        versionName "1.0.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -24,9 +24,8 @@ android {
     }
     buildTypes {
         debug {
-            // CI debug APKs use a separate package so they can be installed
-            // beside a locally or store-signed production app.
-            applicationIdSuffix ".preview"
+            // Use a fresh package ID for this preview so older test installs remain untouched.
+            applicationIdSuffix ".preview2"
         }
         release {
             minifyEnabled true
@@ -56,4 +55,3 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
-
