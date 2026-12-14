@@ -189,34 +189,54 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 .turn-color{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--pc);padding:5px 8px;border-radius:20px;border:1px solid color-mix(in srgb,var(--pc) 50%,transparent);background:#0006;flex:none}
 
 .board-wrap{grid-area:board;display:grid;place-items:center}
-.board{--pad:calc(var(--bs) * .018);position:relative;width:var(--bs);height:var(--bs);border-radius:calc(var(--bs) * .04);
-  background:linear-gradient(145deg,#0c1530,#060a17);
-  box-shadow:0 0 0 1px #2a3c66,0 0 0 3px color-mix(in srgb,var(--pc) 55%,transparent),0 0 40px color-mix(in srgb,var(--pc) 30%,transparent),0 18px 50px #000a;
+.board{--pad:3.2%;position:relative;width:var(--bs);height:var(--bs);overflow:hidden;
+  border:3px solid #d5e5f6;border-radius:16px;background:#e9eef5;
+  box-shadow:inset 0 0 0 2px #172b45,0 0 0 2px #30496c,0 16px 34px #000b;
   transition:box-shadow .35s;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .board-grid,.token-layer{position:absolute;inset:var(--pad)}
 .board-grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
-.cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:1px solid #060a17;border-radius:3px;
-  background:linear-gradient(160deg,#22325a,#18264a);color:#7c8db6;font-size:calc(var(--bs) / 15 * .5);line-height:1}
-.cell.lane{background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 70%,#0c1530),color-mix(in srgb,var(--tc) 48%,#0c1530))}
-.cell.start{background:linear-gradient(160deg,var(--tc),color-mix(in srgb,var(--tc) 70%,#000));box-shadow:0 0 calc(var(--bs) * .015) var(--tc);color:#ffffffdd;z-index:1}
-.cell.start::after{content:"➜";font-size:calc(var(--bs) / 15 * .5);transform:rotate(var(--rot,0deg))}
-.cell.safe::after{content:"✦";color:#8ef6ff;text-shadow:0 0 6px #5ff3ff}
+.cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;
+  border:1px solid #9aa9bb;border-radius:0;background:#f7f9fc;color:#18263a;
+  box-shadow:none;font-size:calc(var(--bs) / 15 * .5);line-height:1}
+.cell:not(.yard-cell):not(.track-cell):not(.lane):not(.start){background:transparent;border-color:transparent}
+.cell.yard-cell{border-color:#ffffff45;background:var(--yard-color)}
+.cell.yard-cell.c-yellow{--yard-color:#e8bd32}
+.cell.yard-cell.c-red{--yard-color:#e64b66}
+.cell.yard-cell.c-green{--yard-color:#22b987}
+.cell.yard-cell.c-blue{--yard-color:#3989df}
+.cell.home-pad{background:#f8fafc;border:1px solid #aeb9c8}
+.cell.home-slot{border:3px solid var(--tc);border-radius:50%;
+  background:radial-gradient(circle,#ffffff 0 48%,color-mix(in srgb,var(--tc) 22%,#ffffff) 50% 100%);
+  box-shadow:inset 0 0 0 2px #ffffff,0 1px 3px #14243a55}
+.cell.track-cell{background:#fbfcfe;border:1px solid #9aa9bb}
+.cell.track-cell.safe:not(.start){background:#d8f4ff;box-shadow:inset 0 0 0 2px #6cc9ed}
+.cell.start{z-index:1;border:2px solid #ffffff;background:var(--tc);box-shadow:inset 0 0 0 1px #17243a33}
+.cell.lane:not(.yard-cell){background:var(--tc);border:1px solid #ffffffaa;box-shadow:inset 0 0 0 1px #17243a12}
+.cell.lane.c-yellow{--tc:#e8bd32}
+.cell.lane.c-red{--tc:#e64b66}
+.cell.lane.c-green{--tc:#22b987}
+.cell.lane.c-blue{--tc:#3989df}
+.cell.safe::after{content:"✦";color:#445875;text-shadow:0 1px 1px #ffffffaa}
+.cell.start::after{content:"➜";font-size:calc(var(--bs) / 15 * .42);font-weight:900;color:#17243a;text-shadow:none;transform:rotate(var(--rot,0deg))}
+.cell.start.c-yellow{--rot:0deg}
+.cell.start.c-red{--rot:90deg}
+.cell.start.c-green{--rot:180deg}
+.cell.start.c-blue{--rot:-90deg}
 .cell.active-lane{animation:lane-glow 1.8s ease-in-out infinite}
-@keyframes lane-glow{50%{filter:brightness(1.25)}}
-.yard{grid-row:span 6;grid-column:span 6;position:relative;border-radius:calc(var(--bs) * .03);margin:1px;
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 45%,#0a1126),color-mix(in srgb,var(--tc) 20%,#070b18));
-  border:1px solid color-mix(in srgb,var(--tc) 70%,transparent);transition:box-shadow .35s,filter .35s}
-.yard.active{box-shadow:0 0 calc(var(--bs) * .04) color-mix(in srgb,var(--tc) 70%,transparent),inset 0 0 calc(var(--bs) * .03) color-mix(in srgb,var(--tc) 50%,transparent);filter:brightness(1.12)}
-.yard-inner{position:absolute;inset:12%;border-radius:20%;background:#060a17d9;border:1px solid #ffffff1a;box-shadow:inset 0 0 20px #0009}
-.yard-slot{position:absolute;width:26.6%;height:26.6%;border-radius:50%;transform:translate(-50%,-50%);
-  border:2px dashed color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent)}
-.yard-name{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font-size:calc(var(--bs) * .022);font-weight:850;letter-spacing:.12em;color:#ffffffd0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6%;text-transform:uppercase}
-.yard-r0{top:0}.yard-r1{bottom:0}
-.center-cell{grid-row:7/span 3;grid-column:7/span 3;position:relative;margin:1px;border-radius:3px;overflow:hidden;
-  background:conic-gradient(from -45deg,var(--blue) 0 25%,var(--yellow) 0 50%,var(--green) 0 75%,var(--red) 0)}
-.center-cell::before{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 49.3%,#060a17 49.3% 50.7%,transparent 50.7%),linear-gradient(-45deg,transparent 49.3%,#060a17 49.3% 50.7%,transparent 50.7%);opacity:.9}
-.center-cell::after{content:"✦";position:absolute;inset:34%;display:grid;place-items:center;border-radius:50%;background:#060a17;color:var(--cyan);font-size:calc(var(--bs) * .03);box-shadow:0 0 12px #5ff3ff88}
+@keyframes lane-glow{50%{filter:brightness(1.16)}}
+.center-art{grid-row:7/span 3;grid-column:7/span 3;position:relative;z-index:3;overflow:hidden;pointer-events:none;
+  border:1px solid #72849a;background:#e9eef5}
+.center-triangles{position:absolute;inset:0;display:block;width:100%;height:100%}
+.center-triangle{stroke:#f5f9ff;stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.center-triangle.c-yellow{fill:#e8bd32}
+.center-triangle.c-red{fill:#e64b66}
+.center-triangle.c-green{fill:#22b987}
+.center-triangle.c-blue{fill:#3989df}
+.center-hub{fill:#071326;stroke:#e5f2ff;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.board-mark{position:absolute;inset:34%;z-index:4;display:flex;align-items:center;justify-content:center;
+  border:2px solid #d5faff;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1d3d60,#07101f 72%);
+  box-shadow:0 2px 8px #0008,0 0 10px #36d8ff88}
+.board-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5px #148dff88)}
 
 /* Spielfiguren */
 .token-layer{pointer-events:none}
@@ -364,89 +384,22 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
-/* BEYER LUDO 1.0 — board colors, raised track and mobile pieces */
-.board{
-  --pad:calc(var(--bs) * .045);
-  border:2px solid #aebbd0;
-  border-radius:calc(var(--bs) * .022);
-  background:linear-gradient(145deg,#1b2b47,#0c1424 62%,#111d32);
-  box-shadow:inset 0 0 0 3px #0b1322,0 0 0 2px #263b5d,0 12px 30px #0009,0 0 26px color-mix(in srgb,var(--pc) 16%,transparent);
-}
-.board-grid,.token-layer{inset:var(--pad)}
-.board-grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
-.cell{
-  position:relative;display:grid;place-items:center;min-width:0;min-height:0;
-  border:1px solid #c1cad6;border-radius:1px;
-  background:linear-gradient(145deg,#fbfcfe,#e7ebf1);color:#24334b;
-}
-.cell.track-cell{
-  background:linear-gradient(145deg,#ffffff,#e9edf3);
-  border-color:#b9c3cf;
-}
-.cell.yard-cell{
-  background:linear-gradient(145deg,#f5f7fa,#e7ebf1);
-  border-color:#bdc7d4;
-  box-shadow:inset 0 0 0 1px #ffffffaa;
-}
-.cell.home-pad{
-  background:linear-gradient(145deg,#fbfcfe,#edf1f6);
-  border-color:#d5dde7;box-shadow:inset 0 1px 4px #17243a12;
-}
-.cell.home-slot{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 78%,#ffffff),color-mix(in srgb,var(--tc) 88%,#15243a));
-  border:2px solid #ffffff;border-radius:3px;
-  box-shadow:inset 0 0 0 1px #17243a44,0 1px 3px #0002;
-}
-.cell.lane:not(.yard-cell){
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 78%,#ffffff),color-mix(in srgb,var(--tc) 88%,#13223a));
-  border-color:color-mix(in srgb,var(--tc) 68%,#ffffff);
-  box-shadow:inset 0 0 0 1px #ffffff80;
-}
-.cell.start{
-  z-index:1;background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 72%,#ffffff),var(--tc));
-  border:2px solid #ffffff;box-shadow:inset 0 0 0 1px #17243a55,0 0 8px color-mix(in srgb,var(--tc) 42%,transparent);
-}
-.cell.start::after{
-  content:"➜";font-size:calc(var(--bs) / 15 * .5);font-weight:900;color:#17243a;
-  text-shadow:none;transform:rotate(var(--rot,0deg));
-}
-.cell.start.c-yellow{--rot:0deg}
-.cell.start.c-red{--rot:90deg}
-.cell.start.c-green{--rot:180deg}
-.cell.start.c-blue{--rot:-90deg}
-.cell.safe::after{content:"✦";color:#445875;text-shadow:0 1px 1px #ffffffaa}
-.cell.active-lane{animation:lane-glow 1.8s ease-in-out infinite}
-@keyframes lane-glow{50%{filter:brightness(1.16)}}
-
-.center-art{
-  grid-row:7/span 3;grid-column:7/span 3;z-index:3;position:relative;pointer-events:none;
-  border:1px solid #c1cad6;
-  background:conic-gradient(from -45deg,#ff4f6d 0 25%,#2fe3a0 25% 50%,#4ea4ff 50% 75%,#ffd23f 75% 100%);
-}
-.board-mark{
-  position:absolute;inset:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  border:1px solid #bafcff;border-radius:50%;
-  background:radial-gradient(circle at 35% 22%,#263d5a,#07101f 68%);
-  box-shadow:0 0 10px #5ff3ffcc,0 0 0 2px #07101f;color:#f5feff;
-}
-.board-mark b{font-size:clamp(4px,calc(var(--bs) * .023),10px);line-height:1;font-weight:950;letter-spacing:.04em}
-.board-mark small{font-size:clamp(3px,calc(var(--bs) * .012),5px);line-height:1.2;font-weight:800;letter-spacing:.16em;color:var(--cyan)}
-
 /* The four home pieces sit inside white yards; their color rings match their home. */
 .token{
-  filter:drop-shadow(0 3px 2px #020617aa);
+  background:transparent;border:0;box-shadow:none;
+  filter:drop-shadow(0 2px 2px #0008);
   transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--s,1)) translateY(-2px);
 }
 .token.home-token{isolation:isolate;background:none;border:0;box-shadow:none}
 .token.home-token::before{
-  content:"";display:block;position:absolute;inset:12%;z-index:0;pointer-events:none;border-radius:50%;
+  content:"";display:block;position:absolute;inset:7%;z-index:0;pointer-events:none;border-radius:50%;
   background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 48%,#ffffff),var(--tc) 58%,color-mix(in srgb,var(--tc) 75%,#000));
   border:2px solid #ffffff;
-  box-shadow:inset 0 2px 4px #ffffff66,inset 0 -3px 5px #0003,0 2px 5px #0005,0 0 8px color-mix(in srgb,var(--tc) 38%,transparent);
+  box-shadow:inset 0 2px 5px #ffffff88,inset 0 -4px 7px #0008,0 3px 6px #0008,0 0 10px color-mix(in srgb,var(--tc) 48%,transparent);
 }
 .token .piece-figure{
-  position:absolute;inset:-12% -3% -3%;display:block;width:106%;height:118%;overflow:visible;
-  z-index:1;filter:drop-shadow(0 1.5px 1.2px #020617b8);pointer-events:none;
+  position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;
+  z-index:1;filter:drop-shadow(0 2px 2px #000b);pointer-events:none;
 }
 .token.selectable .piece-figure{animation:bob3d 1s ease-in-out infinite}
 @keyframes bob3d{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.035)}}
@@ -510,306 +463,23 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 .btn-secondary{background:linear-gradient(180deg,#101f3b,#081326);border-color:#28558c}
 .icon-btn{background:linear-gradient(145deg,#10213f,#081326);border-color:#28558c}
 .eyebrow,.link-btn{color:#43eaff}
-.center-art{background:conic-gradient(from -45deg,#0b7cff 0 25%,#22dfff 25% 50%,#1247b8 50% 75%,#51efff 75 100%);border-color:#4feaff;box-shadow:0 0 14px #087cff88}
-.board-mark{inset:23%;border-radius:24%;background:#030b1b url("assets/beyer-ludo-icon.svg") center/cover no-repeat;border:1px solid #35eaff;box-shadow:0 0 12px #087cff}
-.board-mark b,.board-mark small{display:none}
 @media(max-height:740px){.hero-board{width:min(300px,70vw,34vh)}}
 
 
 /* BEYER LUDO identity: chrome wordmark + electric-blue BL emblem */
 .brand{gap:12px}
-.brand-logo{display:block;width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 9px #168cff88)}
+.brand-logo{display:block;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 10px #43dfff55)}
 .brand b{font-size:18px;letter-spacing:2.1px;color:#f1f6ff;text-shadow:0 1px 0 #fff6,0 0 16px #91baff35}
 .brand em{color:#5ff3ff;text-shadow:0 0 12px #1bbdff9c}
-.hero-board{width:min(360px,78vw,40vh);aspect-ratio:900/760;border-radius:0;background:transparent;border:0;box-shadow:none;animation:float 6s ease-in-out infinite;overflow:visible}
-.hero-board img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #138cff70)}
+.hero-board{width:min(360px,78vw,40vh);aspect-ratio:900/760;border-radius:0;background:transparent;border:0;box-shadow:none;animation:none;overflow:visible}
+.hero-board img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 30px #0009) drop-shadow(0 0 24px #31d9ff30)}
 @media(min-width:700px){.hero-board{width:min(420px,40vw,48vh)}}
 @media(max-height:700px){.hero-board{width:min(245px,54vw,30vh)}}
 
 
-/* Branded play surface: chrome dice and the BL emblem at the board center */
-.board-mark{inset:19%;padding:2%;border:1px solid #9defff;background:radial-gradient(circle,#142b4c,#030814 72%);box-shadow:0 0 12px #22caffcc,0 0 0 2px #07101f}
-.board-mark img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 0 5px #148dff88)}
+/* Chrome dice retain the branded contrast on the classic board. */
 .dice-btn{background:linear-gradient(145deg,#f8fcff 0%,#9eafc5 24%,#f7ffff 48%,#7188a8 72%,#dceaff 100%);box-shadow:0 0 0 2px #dff8ff99 inset,0 8px 26px #148dff55,0 0 0 4px #148dff35}
 .dice{background:linear-gradient(145deg,#fff,#b9c9df 58%,#f5fbff);box-shadow:0 4px 10px #0008,inset 0 1px 0 #fff,inset 0 -3px 0 #8297b6}
 .dice i{background:#09224b;box-shadow:0 0 3px #168dff66}
 .dice[data-value="6"] i{background:#087dff}
 .dice-label{color:#06152d;text-shadow:0 1px 0 #fff9}
-
-
-/* ---------- BEYER LUDO board: unified dark premium finish ---------- */
-.brand-logo{display:block;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 10px #43dfff55)}
-.hero-board{background:transparent;border:0;box-shadow:none;animation:none}
-.hero-board img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 30px #0009) drop-shadow(0 0 24px #31d9ff30)}
-.board-mark{inset:23%;border:1px solid #8ceeff;background:radial-gradient(circle at 35% 20%,#263d5a,#07101f 70%);box-shadow:0 0 12px #5ff3ff99,0 0 0 2px #07101f}
-.board-mark img{display:block;width:82%;height:82%;object-fit:contain}
-.cell.yard-cell{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 34%,#111b31),color-mix(in srgb,var(--tc) 18%,#080f20));
-  border-color:color-mix(in srgb,var(--tc) 42%,#1b2944);
-  box-shadow:inset 0 0 0 1px #ffffff08;
-}
-.cell.home-pad{
-  background:linear-gradient(145deg,#101a2d,#0a1222);
-  border-color:#293954;
-  box-shadow:inset 0 2px 6px #0006,0 0 0 1px #ffffff05;
-}
-.cell.home-slot{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 70%,#1a2940),color-mix(in srgb,var(--tc) 55%,#07101f));
-  border:2px solid color-mix(in srgb,var(--tc) 70%,#ffffff);
-  border-radius:5px;
-  box-shadow:inset 0 0 0 1px #ffffff22,0 0 8px color-mix(in srgb,var(--tc) 24%,transparent);
-}
-.cell.lane:not(.yard-cell){
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 64%,#18243a),color-mix(in srgb,var(--tc) 48%,#07101f));
-  border-color:color-mix(in srgb,var(--tc) 58%,#25344e);
-  box-shadow:inset 0 0 0 1px #ffffff18;
-}
-.cell.track-cell:not(.lane):not(.start){
-  background:linear-gradient(145deg,#1b2942,#111b30);
-  border-color:#263650;
-  box-shadow:inset 0 0 0 1px #ffffff05;
-}
-.cell.start{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 82%,#ffffff),color-mix(in srgb,var(--tc) 72%,#142238));
-  border:2px solid #e8f7ff;
-  box-shadow:inset 0 0 0 1px #17243a66,0 0 12px color-mix(in srgb,var(--tc) 48%,transparent);
-}
-.cell.start::after{color:#081321;text-shadow:none}
-.cell.safe:not(.start)::after{color:#a7efff;text-shadow:0 0 7px #5ff3ff99}
-
-
-/* BEYER LUDO board redesign v1.1 — only playable squares are tiles */
-.board{
-  --pad:3.2%;
-  overflow:hidden;
-  border:2px solid #6f91bc;
-  border-radius:18px;
-  background:
-    radial-gradient(ellipse at 50% 50%,#132b4b 0%,#09172b 58%,#050d1b 100%);
-  box-shadow:inset 0 0 0 2px #d8efff22,inset 0 0 28px #020712cc,
-    0 0 0 2px #172e4d,0 16px 38px #000b,0 0 24px #087cff26;
-}
-.board-grid,.token-layer{inset:var(--pad)}
-.cell{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  color:#b9d8f6;
-}
-.cell:not(.track-cell):not(.yard-cell){background:transparent!important}
-.cell.yard-cell{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 17%,#0b1930),color-mix(in srgb,var(--tc) 8%,#050d1b))!important;
-  border:1px solid color-mix(in srgb,var(--tc) 27%,#1b3455)!important;
-}
-.cell.home-pad{
-  background:linear-gradient(145deg,#172b47,#0c1a30)!important;
-  border:1px solid #355477!important;
-  box-shadow:inset 0 0 0 2px #b5d8ff0b!important;
-}
-.cell.home-slot{
-  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tc) 34%,#223653),color-mix(in srgb,var(--tc) 18%,#09162a))!important;
-  border:2px solid color-mix(in srgb,var(--tc) 70%,#dceeff)!important;
-  border-radius:50%!important;
-  box-shadow:inset 0 2px 6px #0008,0 0 8px color-mix(in srgb,var(--tc) 32%,transparent)!important;
-}
-.cell.track-cell{
-  background:linear-gradient(145deg,#f1f6fc 0%,#b9c9dc 48%,#e6eff9 100%)!important;
-  border:1px solid #7189a6!important;
-  box-shadow:inset 0 0 0 1px #ffffffaa,0 1px 3px #0008!important;
-}
-.cell.track-cell.safe:not(.start){
-  background:linear-gradient(145deg,#d9faff,#83c8ed 52%,#c6eaff)!important;
-}
-.cell.start{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 88%,#ffffff),color-mix(in srgb,var(--tc) 78%,#172b46))!important;
-  border:2px solid #e8f7ff!important;
-  box-shadow:inset 0 0 0 1px #17243a88,0 0 12px color-mix(in srgb,var(--tc) 58%,transparent)!important;
-}
-.cell.start::after{color:#071326!important;font-size:calc(var(--bs) / 15 * .42)!important}
-.cell.lane:not(.yard-cell){
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 82%,#ffffff),color-mix(in srgb,var(--tc) 64%,#071326))!important;
-  border:1px solid color-mix(in srgb,var(--tc) 80%,#dff6ff)!important;
-  box-shadow:inset 0 0 0 1px #ffffff55,0 0 8px color-mix(in srgb,var(--tc) 25%,transparent)!important;
-}
-.center-art{
-  border:2px solid #91dfff!important;
-  background:conic-gradient(from -45deg,#1267d8 0 25%,#152c4b 25% 50%,#168bd8 50% 75%,#243d61 75% 100%)!important;
-  box-shadow:inset 0 0 0 2px #dff8ff55,0 0 18px #078dff66!important;
-}
-.board-mark{
-  inset:18%!important;
-  border:1px solid #b5f5ff!important;
-  border-radius:24%!important;
-  background:radial-gradient(circle at 35% 20%,#193b60,#030a16 72%)!important;
-  box-shadow:0 0 14px #28cfffcc,0 0 0 2px #07101f!important;
-}
-.board-mark img{width:88%!important;height:88%!important;object-fit:contain}
-.token{
-  background:transparent!important;border:0!important;box-shadow:none!important;
-  filter:drop-shadow(0 3px 3px #000b)!important;
-}
-.token.home-token::before{
-  inset:5%!important;border-width:2px!important;
-  box-shadow:inset 0 2px 5px #ffffff88,inset 0 -4px 7px #0008,0 3px 6px #0008,0 0 10px color-mix(in srgb,var(--tc) 48%,transparent)!important;
-}
-.token .piece-figure{
-  inset:0!important;width:100%!important;height:100%!important;
-  filter:drop-shadow(0 2px 2px #000b)!important;
-}
-@media(max-width:420px){
-  .board{border-radius:13px}
-}
-
-
-/* Classic Ludo finish: four unmistakable home triangles around the hub. */
-.center-art{
-  grid-row:7/span 3!important;
-  grid-column:7/span 3!important;
-  position:relative!important;
-  overflow:hidden!important;
-  border:2px solid #c9e8ff!important;
-  background:
-    conic-gradient(from -45deg,
-      #e83e5d 0deg 90deg,
-      #19b981 90deg 180deg,
-      #267fe0 180deg 270deg,
-      #e5b72d 270deg 360deg)!important;
-  box-shadow:inset 0 0 0 2px #ffffff55,0 0 18px #138cff55!important;
-}
-.board-mark{
-  inset:34%!important;
-  border:2px solid #c5f6ff!important;
-  border-radius:50%!important;
-  background:radial-gradient(circle at 35% 25%,#263d5a,#07101f 72%)!important;
-  box-shadow:0 0 12px #42dcffbb,0 0 0 2px #07101f!important;
-  z-index:4!important;
-}
-.board-mark img{width:78%!important;height:78%!important;object-fit:contain!important}
-.cell.yard-cell{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 24%,#14243b),color-mix(in srgb,var(--tc) 13%,#081326))!important;
-  border:1px solid color-mix(in srgb,var(--tc) 42%,#9bbce0)!important;
-}
-.cell.home-pad{
-  background:linear-gradient(145deg,#dce8f5,#8fa8c5)!important;
-  border:1px solid #6c86a5!important;
-  box-shadow:inset 0 0 0 2px #ffffff66!important;
-}
-.cell.home-slot{
-  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--tc) 80%,#ffffff),color-mix(in srgb,var(--tc) 72%,#14243b))!important;
-  border:2px solid #f3f8ff!important;
-  border-radius:50%!important;
-  box-shadow:inset 0 2px 6px #ffffff88,inset 0 -4px 7px #0007,0 2px 5px #0009!important;
-}
-.cell.track-cell{
-  background:linear-gradient(145deg,#f7fbff,#c5d5e7 52%,#edf5ff)!important;
-  border:1px solid #7891ad!important;
-  box-shadow:inset 0 0 0 1px #ffffffcc,0 1px 3px #0008!important;
-}
-.cell.track-cell.safe:not(.start){
-  background:linear-gradient(145deg,#dffaff,#8dd5f3 52%,#d1efff)!important;
-  box-shadow:inset 0 0 0 1px #ffffffdd,0 0 9px #35cfff66!important;
-}
-
-
-/* Visual cleanup after device review: quiet home pads and readable center emblem. */
-.cell.home-pad{
-  background:linear-gradient(145deg,#d9e5f2,#a9bdd3)!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-.cell.home-slot{
-  background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--tc) 90%,#ffffff),color-mix(in srgb,var(--tc) 78%,#071326))!important;
-  border:3px solid #eef8ff!important;
-  border-radius:50%!important;
-  box-shadow:inset 0 3px 7px #ffffffaa,inset 0 -5px 8px #0008,0 3px 7px #000a,0 0 10px color-mix(in srgb,var(--tc) 42%,transparent)!important;
-}
-.board-mark{
-  inset:20%!important;
-  border:2px solid #c5f6ff!important;
-  border-radius:50%!important;
-  background:radial-gradient(circle at 35% 25%,#263d5a,#07101f 72%)!important;
-  box-shadow:0 0 14px #42dcffcc,0 0 0 2px #07101f!important;
-}
-.board-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
-
-
-/* BEYER LUDO — complete classic board skin, replacing layered experimental overrides */
-.board{
-  --pad:3.2%;
-  border:3px solid #d5e5f6!important;
-  border-radius:16px!important;
-  background:#e9eef5!important;
-  box-shadow:inset 0 0 0 2px #172b45,0 0 0 2px #30496c,0 16px 34px #000b!important;
-  overflow:hidden!important;
-}
-.board-grid,.token-layer{inset:var(--pad)!important}
-.cell{
-  min-width:0!important;min-height:0!important;
-  border:1px solid #9aa9bb!important;
-  border-radius:0!important;
-  background:#f7f9fc!important;
-  box-shadow:none!important;
-  color:#18263a!important;
-}
-.cell:not(.yard-cell):not(.track-cell):not(.lane):not(.start){
-  background:transparent!important;border-color:transparent!important;
-}
-.cell.yard-cell{
-  border-color:#ffffff45!important;
-  background:var(--yard-color)!important;
-}
-.cell.yard-cell.c-yellow{--yard-color:#e8bd32!important}
-.cell.yard-cell.c-red{--yard-color:#e64b66!important}
-.cell.yard-cell.c-green{--yard-color:#22b987!important}
-.cell.yard-cell.c-blue{--yard-color:#3989df!important}
-.cell.home-pad{
-  background:#f8fafc!important;
-  border:1px solid #aeb9c8!important;
-}
-.cell.home-slot{
-  border:3px solid var(--tc)!important;
-  border-radius:50%!important;
-  background:radial-gradient(circle,#ffffff 0 48%,color-mix(in srgb,var(--tc) 22%,#ffffff) 50% 100%)!important;
-  box-shadow:inset 0 0 0 2px #ffffff,0 1px 3px #14243a55!important;
-}
-.cell.track-cell{
-  background:#fbfcfe!important;
-  border:1px solid #9aa9bb!important;
-}
-.cell.track-cell.safe:not(.start){
-  background:#d8f4ff!important;
-  box-shadow:inset 0 0 0 2px #6cc9ed!important;
-}
-.cell.start{
-  border:2px solid #ffffff!important;
-  background:var(--tc)!important;
-  box-shadow:inset 0 0 0 1px #17243a33!important;
-}
-.cell.start::after{color:#17243a!important;text-shadow:none!important}
-.cell.lane:not(.yard-cell){
-  background:var(--tc)!important;
-  border:1px solid #ffffffaa!important;
-  box-shadow:inset 0 0 0 1px #17243a12!important;
-}
-.cell.lane.c-yellow{--tc:#e8bd32!important}
-.cell.lane.c-red{--tc:#e64b66!important}
-.cell.lane.c-green{--tc:#22b987!important}
-.cell.lane.c-blue{--tc:#3989df!important}
-.center-art{
-  grid-row:7/span 3!important;grid-column:7/span 3!important;
-  border:2px solid #ffffff!important;
-  background:conic-gradient(from -45deg,#e64b66 0 25%,#22b987 25% 50%,#3989df 50% 75%,#e8bd32 75% 100%)!important;
-  box-shadow:inset 0 0 0 1px #152b46,0 0 0 1px #72849a!important;
-  overflow:hidden!important;
-}
-.board-mark{
-  inset:34%!important;
-  border:2px solid #d5faff!important;
-  border-radius:50%!important;
-  background:radial-gradient(circle at 35% 25%,#1d3d60,#07101f 72%)!important;
-  box-shadow:0 2px 8px #0008,0 0 10px #36d8ff88!important;
-}
-.board-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
-.token{filter:drop-shadow(0 2px 2px #0008)!important}
-.token.home-token::before{inset:7%!important;border-width:2px!important}

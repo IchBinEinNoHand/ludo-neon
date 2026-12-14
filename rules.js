@@ -31,14 +31,22 @@
   const HOME_SLOTS = Object.freeze({
     yellow: Object.freeze([[1,1],[1,3],[3,1],[3,3]].map(Object.freeze)),
     red: Object.freeze([[1,11],[1,13],[3,11],[3,13]].map(Object.freeze)),
-    blue: Object.freeze([[9,1],[9,3],[11,1],[11,3]].map(Object.freeze)),
-    green: Object.freeze([[9,11],[9,13],[11,11],[11,13]].map(Object.freeze)),
+    blue: Object.freeze([[11,1],[11,3],[13,1],[13,3]].map(Object.freeze)),
+    green: Object.freeze([[11,11],[11,13],[13,11],[13,13]].map(Object.freeze)),
   });
   const HOME_LANES = Object.freeze({
     yellow: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]].map(Object.freeze)),
     red: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]].map(Object.freeze)),
     green: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]].map(Object.freeze)),
     blue: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]].map(Object.freeze)),
+  });
+  // SVG points are [x, y] in a 100x100 central goal. Each triangle's tip
+  // faces its matching home corner: yellow TL, red TR, green BR, blue BL.
+  const CENTER_TRIANGLES = Object.freeze({
+    yellow: Object.freeze([[0,0],[50,0],[0,50]].map(Object.freeze)),
+    red: Object.freeze([[100,0],[100,50],[50,0]].map(Object.freeze)),
+    green: Object.freeze([[100,100],[50,100],[100,50]].map(Object.freeze)),
+    blue: Object.freeze([[0,100],[0,50],[50,100]].map(Object.freeze)),
   });
   const STAR_SQUARES = Object.freeze([8, 21, 34, 47]);
 
@@ -137,7 +145,7 @@
   }
 
   return {
-    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES, TRACK_PATH, HOME_SLOTS, HOME_LANES, STAR_SQUARES,
+    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES, TRACK_PATH, HOME_SLOTS, HOME_LANES, CENTER_TRIANGLES, STAR_SQUARES,
     isValidPlayerCount, colorsForPlayerCount, absOf, countOnTrack,
     legal, validMoves, applyMove, resolveSixStreak, nextTurn,
   };

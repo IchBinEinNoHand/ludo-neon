@@ -105,8 +105,6 @@ test("finished pieces and invalid rolls cannot move", () => {
   assert.throws(() => Rules.applyMove(players, 0, 0, 6), /nicht erlaubt/);
 });
 
-console.log(`BEYER LUDO Regeltests: ${checks} Prüfungen erfolgreich.`);
-
 test("the 15x15 board has 52 unique track cells and four six-cell home lanes", () => {
   const { TRACK_PATH, HOME_LANES, HOME_SLOTS, START_INDEX, SAFE_SQUARES, STAR_SQUARES } = Rules;
   assert.equal(TRACK_PATH.length, 52);
@@ -114,6 +112,15 @@ test("the 15x15 board has 52 unique track cells and four six-cell home lanes", (
   for (const [r,c] of TRACK_PATH) {
     assert.ok(Number.isInteger(r) && Number.isInteger(c) && r >= 0 && r < 15 && c >= 0 && c < 15);
   }
+  const diagonalTurns = [];
+  for (let i = 0; i < TRACK_PATH.length; i++) {
+    const [r1,c1] = TRACK_PATH[i];
+    const [r2,c2] = TRACK_PATH[(i + 1) % TRACK_PATH.length];
+    const rowStep = Math.abs(r1-r2), columnStep = Math.abs(c1-c2);
+    if (rowStep === 1 && columnStep === 1) diagonalTurns.push(i);
+    else assert.equal(rowStep + columnStep, 1, `track cells ${i} and ${(i + 1) % TRACK_PATH.length} are adjacent`);
+  }
+  assert.deepEqual(diagonalTurns, [4, 17, 30, 43], "only the four classic corner turns are diagonal");
   for (const color of Rules.COLORS) {
     assert.equal(HOME_LANES[color].length, 6);
     assert.equal(HOME_SLOTS[color].length, 4);
@@ -128,6 +135,7 @@ test("the 15x15 board has 52 unique track cells and four six-cell home lanes", (
 
 test("classic board geometry maps all four starts and home lanes to their matching corners", () => {
   const { TRACK_PATH, HOME_LANES, HOME_SLOTS, START_INDEX } = Rules;
+  assert.deepEqual(START_INDEX, { yellow: 0, red: 13, green: 26, blue: 39 });
   const expectedStarts = {
     yellow: [6, 1], red: [1, 8], green: [8, 13], blue: [13, 6],
   };
@@ -137,8 +145,8 @@ test("classic board geometry maps all four starts and home lanes to their matchi
   const expectedYards = {
     yellow: [[1,1],[1,3],[3,1],[3,3]],
     red: [[1,11],[1,13],[3,11],[3,13]],
-    green: [[9,11],[9,13],[11,11],[11,13]],
-    blue: [[9,1],[9,3],[11,1],[11,3]],
+    green: [[11,11],[11,13],[13,11],[13,13]],
+    blue: [[11,1],[11,3],[13,1],[13,3]],
   };
   for (const color of Rules.COLORS) {
     assert.deepEqual(TRACK_PATH[START_INDEX[color]], expectedStarts[color], color + " start");
@@ -150,3 +158,14 @@ test("classic board geometry maps all four starts and home lanes to their matchi
   assert.deepEqual(TRACK_PATH[26], [8,13]);
   assert.deepEqual(TRACK_PATH[39], [13,6]);
 });
+
+test("the four center triangles point to their matching home corners", () => {
+  assert.deepEqual(Rules.CENTER_TRIANGLES, {
+    yellow: [[0,0],[50,0],[0,50]],
+    red: [[100,0],[100,50],[50,0]],
+    green: [[100,100],[50,100],[100,50]],
+    blue: [[0,100],[0,50],[50,100]],
+  });
+});
+
+console.log(`BEYER LUDO Regeltests: ${checks} Prüfungen erfolgreich.`);

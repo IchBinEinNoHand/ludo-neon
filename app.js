@@ -176,7 +176,14 @@ function render(){
    }
    grid.append(el);
  }
+ const svgNS="http://www.w3.org/2000/svg";
  const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");
+ const triangles=document.createElementNS(svgNS,"svg");triangles.classList.add("center-triangles");triangles.setAttribute("viewBox","0 0 100 100");triangles.setAttribute("preserveAspectRatio","none");triangles.setAttribute("focusable","false");
+ Object.entries(LudoRules.CENTER_TRIANGLES).forEach(([color,points])=>{
+   const triangle=document.createElementNS(svgNS,"polygon");triangle.classList.add("center-triangle","c-"+color);triangle.dataset.color=color;
+   triangle.setAttribute("points",points.map(([x,y])=>x+","+y).join(" "));triangles.append(triangle);
+ });
+ const hub=document.createElementNS(svgNS,"polygon");hub.classList.add("center-hub");hub.setAttribute("points","50,0 100,50 50,100 0,50");triangles.append(hub);center.append(triangles);
  const mark=document.createElement("span");mark.className="board-mark";
  const markLogo=document.createElement("img");markLogo.src="assets/beyer-ludo-icon.svg";markLogo.alt="BEYER LUDO";
  mark.append(markLogo);center.append(mark);grid.append(center);
