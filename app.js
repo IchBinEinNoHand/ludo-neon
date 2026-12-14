@@ -2,30 +2,10 @@ const $=id=>document.getElementById(id);
 const screens=["home","setup","online","lobby","game"];
 const colors=LudoRules.COLORS, colorNames={red:"Rot",blue:"Blau",green:"Grün",yellow:"Gelb"};
 let players=[],turn=0,dice=0,finished=false,validMoves=[],sixCount=0;
-const path=[];
-for(let c=1;c<=5;c++)path.push([6,c]);
-for(let r=5;r>=0;r--)path.push([r,6]);
-path.push([0,7],[0,8]);
-for(let r=1;r<=5;r++)path.push([r,8]);
-for(let c=9;c<=14;c++)path.push([6,c]);
-path.push([7,14],[8,14]);
-for(let c=13;c>=9;c--)path.push([8,c]);
-for(let r=9;r<=14;r++)path.push([r,8]);
-path.push([14,7],[14,6]);
-for(let r=13;r>=9;r--)path.push([r,6]);
-for(let c=5;c>=0;c--)path.push([8,c]);
-path.push([7,0],[6,0]);
-const starSquares=new Set([8,21,34,47]); // only the four visible star fields
-const homes={
- yellow:[[1,1],[1,3],[3,1],[3,3]], red:[[1,11],[1,13],[3,11],[3,13]],
- blue:[[9,1],[9,3],[11,1],[11,3]], green:[[9,11],[9,13],[11,11],[11,13]]
-};
-const lanes={
- yellow:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
- red:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
- green:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
- blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
-};
+const path=LudoRules.TRACK_PATH;
+const starSquares=new Set([...LudoRules.STAR_SQUARES,...LudoRules.START_INDEX && Object.values(LudoRules.START_INDEX)]);
+const homes=LudoRules.HOME_SLOTS;
+const lanes=LudoRules.HOME_LANES;
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function selectedColors(n){return LudoRules.colorsForPlayerCount(n)}
 function makeNameInputs(){let n=+$("playerCount").value;$("names").innerHTML="";selectedColors(n).forEach((c,i)=>{let row=document.createElement("div");row.className="name-row c-"+c;row.innerHTML='<span class="dot"></span><span class="tag">'+colorNames[c]+'</span>';let inp=document.createElement("input");inp.maxLength=20;inp.placeholder=colorNames[c]+" – Spielername";inp.value=colorNames[c];inp.id="name"+i;row.insertBefore(inp,row.lastChild);$("names").append(row);});}
