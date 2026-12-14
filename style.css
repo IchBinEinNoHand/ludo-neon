@@ -535,3 +535,44 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 .dice i{background:#09224b;box-shadow:0 0 3px #168dff66}
 .dice[data-value="6"] i{background:#087dff}
 .dice-label{color:#06152d;text-shadow:0 1px 0 #fff9}
+
+
+/* ---------- BEYER LUDO board: unified dark premium finish ---------- */
+.brand-logo{display:block;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 10px #43dfff55)}
+.hero-board{background:transparent;border:0;box-shadow:none;animation:none}
+.hero-board img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 30px #0009) drop-shadow(0 0 24px #31d9ff30)}
+.board-mark{inset:23%;border:1px solid #8ceeff;background:radial-gradient(circle at 35% 20%,#263d5a,#07101f 70%);box-shadow:0 0 12px #5ff3ff99,0 0 0 2px #07101f}
+.board-mark img{display:block;width:82%;height:82%;object-fit:contain}
+.cell.yard-cell{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 34%,#111b31),color-mix(in srgb,var(--tc) 18%,#080f20));
+  border-color:color-mix(in srgb,var(--tc) 42%,#1b2944);
+  box-shadow:inset 0 0 0 1px #ffffff08;
+}
+.cell.home-pad{
+  background:linear-gradient(145deg,#101a2d,#0a1222);
+  border-color:#293954;
+  box-shadow:inset 0 2px 6px #0006,0 0 0 1px #ffffff05;
+}
+.cell.home-slot{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 70%,#1a2940),color-mix(in srgb,var(--tc) 55%,#07101f));
+  border:2px solid color-mix(in srgb,var(--tc) 70%,#ffffff);
+  border-radius:5px;
+  box-shadow:inset 0 0 0 1px #ffffff22,0 0 8px color-mix(in srgb,var(--tc) 24%,transparent);
+}
+.cell.lane:not(.yard-cell){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 64%,#18243a),color-mix(in srgb,var(--tc) 48%,#07101f));
+  border-color:color-mix(in srgb,var(--tc) 58%,#25344e);
+  box-shadow:inset 0 0 0 1px #ffffff18;
+}
+.cell.track-cell:not(.lane):not(.start){
+  background:linear-gradient(145deg,#1b2942,#111b30);
+  border-color:#263650;
+  box-shadow:inset 0 0 0 1px #ffffff05;
+}
+.cell.start{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 82%,#ffffff),color-mix(in srgb,var(--tc) 72%,#142238));
+  border:2px solid #e8f7ff;
+  box-shadow:inset 0 0 0 1px #17243a66,0 0 12px color-mix(in srgb,var(--tc) 48%,transparent);
+}
+.cell.start::after{color:#081321;text-shadow:none}
+.cell.safe:not(.start)::after{color:#a7efff;text-shadow:0 0 7px #5ff3ff99}
