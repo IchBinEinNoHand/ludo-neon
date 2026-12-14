@@ -710,3 +710,25 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
   background:linear-gradient(145deg,#dffaff,#8dd5f3 52%,#d1efff)!important;
   box-shadow:inset 0 0 0 1px #ffffffdd,0 0 9px #35cfff66!important;
 }
+
+
+/* Visual cleanup after device review: quiet home pads and readable center emblem. */
+.cell.home-pad{
+  background:linear-gradient(145deg,#d9e5f2,#a9bdd3)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.cell.home-slot{
+  background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--tc) 90%,#ffffff),color-mix(in srgb,var(--tc) 78%,#071326))!important;
+  border:3px solid #eef8ff!important;
+  border-radius:50%!important;
+  box-shadow:inset 0 3px 7px #ffffffaa,inset 0 -5px 8px #0008,0 3px 7px #000a,0 0 10px color-mix(in srgb,var(--tc) 42%,transparent)!important;
+}
+.board-mark{
+  inset:20%!important;
+  border:2px solid #c5f6ff!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 25%,#263d5a,#07101f 72%)!important;
+  box-shadow:0 0 14px #42dcffcc,0 0 0 2px #07101f!important;
+}
+.board-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
