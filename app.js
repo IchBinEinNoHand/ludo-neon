@@ -3,7 +3,7 @@ const screens=["home","setup","online","lobby","game"];
 const colors=LudoRules.COLORS, colorNames={red:"Rot",blue:"Blau",green:"Grün",yellow:"Gelb"};
 let players=[],turn=0,dice=0,finished=false,validMoves=[],sixCount=0;
 const path=LudoRules.TRACK_PATH;
-const starSquares=new Set([...LudoRules.STAR_SQUARES,...LudoRules.START_INDEX && Object.values(LudoRules.START_INDEX)]);
+const starSquares=new Set([...LudoRules.STAR_SQUARES, ...Object.values(LudoRules.START_INDEX)]);
 const homes=LudoRules.HOME_SLOTS;
 const lanes=LudoRules.HOME_LANES;
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
