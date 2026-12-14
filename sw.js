@@ -1,4 +1,4 @@
-const CACHE = "beyer-ludo-v1-0-3";
+const CACHE = "beyer-ludo-brand-v1-0-4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const ASSETS = [
   "./rules.js",
   "./app.js",
   "./manifest.webmanifest",
-  "./assets/app-icon.svg",
+  "./assets/beyer-ludo-icon.svg",
   "./assets/app-icon.png",
   "./assets/app-icon-512.png",
   "./assets/apple-touch-icon.png"
