@@ -14,19 +14,18 @@
   const SAFE_SQUARES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
   // Fixed 15x15 board geometry. Coordinates are [row, column], zero-based.
   const TRACK_PATH = Object.freeze([
-    // Clockwise 52-square perimeter. Each segment joins edge-to-edge
-    // without diagonal jumps; each quadrant contributes exactly 13 cells.
+    // Standard clockwise Ludo perimeter: 13 cells per side section.
     ...Array.from({ length: 5 }, (_, i) => [6, i + 1]),
     ...Array.from({ length: 6 }, (_, i) => [5 - i, 6]),
     [0, 7], [0, 8],
-    ...Array.from({ length: 6 }, (_, i) => [i + 1, 8]),
-    ...Array.from({ length: 5 }, (_, i) => [6, i + 9]),
+    ...Array.from({ length: 5 }, (_, i) => [i + 1, 8]),
+    ...Array.from({ length: 6 }, (_, i) => [6, i + 9]),
     [7, 14], [8, 14],
-    ...Array.from({ length: 6 }, (_, i) => [8, 13 - i]),
-    ...Array.from({ length: 5 }, (_, i) => [i + 9, 8]),
+    ...Array.from({ length: 5 }, (_, i) => [8, 13 - i]),
+    ...Array.from({ length: 6 }, (_, i) => [i + 9, 8]),
     [14, 7], [14, 6],
-    ...Array.from({ length: 6 }, (_, i) => [13 - i, 6]),
-    ...Array.from({ length: 5 }, (_, i) => [8, 5 - i]),
+    ...Array.from({ length: 5 }, (_, i) => [13 - i, 6]),
+    ...Array.from({ length: 6 }, (_, i) => [8, 5 - i]),
     [7, 0], [6, 0],
   ].map(([row, col]) => Object.freeze([row, col])));
   const HOME_SLOTS = Object.freeze({
