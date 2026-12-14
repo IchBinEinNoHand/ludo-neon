@@ -125,3 +125,28 @@ test("the 15x15 board has 52 unique track cells and four six-cell home lanes", (
   assert.deepEqual([...STAR_SQUARES], [8, 21, 34, 47]);
   assert.deepEqual([...SAFE_SQUARES].sort((a,b) => a-b), [0, 8, 13, 21, 26, 34, 39, 47]);
 });
+
+test("classic board geometry maps all four starts and home lanes to their matching corners", () => {
+  const { TRACK_PATH, HOME_LANES, HOME_SLOTS, START_INDEX } = Rules;
+  const expectedStarts = {
+    yellow: [6, 1], red: [1, 8], green: [8, 13], blue: [13, 6],
+  };
+  const expectedLaneEnds = {
+    yellow: [7, 6], red: [6, 7], green: [7, 8], blue: [8, 7],
+  };
+  const expectedYards = {
+    yellow: [[1,1],[1,3],[3,1],[3,3]],
+    red: [[1,11],[1,13],[3,11],[3,13]],
+    green: [[9,11],[9,13],[11,11],[11,13]],
+    blue: [[9,1],[9,3],[11,1],[11,3]],
+  };
+  for (const color of Rules.COLORS) {
+    assert.deepEqual(TRACK_PATH[START_INDEX[color]], expectedStarts[color], color + " start");
+    assert.deepEqual(HOME_LANES[color].at(-1), expectedLaneEnds[color], color + " home lane endpoint");
+    assert.deepEqual(HOME_SLOTS[color], expectedYards[color], color + " yard");
+  }
+  assert.deepEqual(TRACK_PATH[0], [6,1]);
+  assert.deepEqual(TRACK_PATH[13], [1,8]);
+  assert.deepEqual(TRACK_PATH[26], [8,13]);
+  assert.deepEqual(TRACK_PATH[39], [13,6]);
+});
