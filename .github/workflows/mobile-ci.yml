@@ -38,12 +38,13 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@v3
         with:
+          cmdline-tools-version: 15859902
           packages: platform-tools
       - run: npm ci
       - run: npm test
       - run: npm run build
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+        run: sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
       - run: npx cap sync android
       - run: chmod +x android/gradlew && android/gradlew -p android --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
