@@ -799,7 +799,7 @@ body::before{opacity:.24;background-image:linear-gradient(#238bff0a 1px,transpar
 .center-art{
   grid-row:7/span 3!important;grid-column:7/span 3!important;
   border:2px solid #ffffff!important;
-  background:conic-gradient(from -45deg,#e8bd32 0 25%,#e64b66 25% 50%,#22b987 50% 75%,#3989df 75% 100%)!important;
+  background:conic-gradient(from -45deg,#e64b66 0 25%,#22b987 25% 50%,#3989df 50% 75%,#e8bd32 75% 100%)!important;
   box-shadow:inset 0 0 0 1px #152b46,0 0 0 1px #72849a!important;
   overflow:hidden!important;
 }
