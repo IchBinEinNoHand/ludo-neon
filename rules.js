@@ -12,6 +12,35 @@
   const COLORS = Object.freeze(["yellow", "red", "green", "blue"]);
   const START_INDEX = Object.freeze({ yellow: 0, red: 13, green: 26, blue: 39 });
   const SAFE_SQUARES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+  // Fixed 15x15 board geometry. Coordinates are [row, column], zero-based.
+  const TRACK_PATH = Object.freeze([
+    ...Array.from({ length: 5 }, (_, i) => [6, i + 1]),
+    ...Array.from({ length: 6 }, (_, i) => [5 - i, 6]),
+    [0, 7], [0, 8],
+    ...Array.from({ length: 5 }, (_, i) => [i + 1, 8]),
+    ...Array.from({ length: 6 }, (_, i) => [6, i + 9]),
+    [7, 14], [8, 14],
+    ...Array.from({ length: 5 }, (_, i) => [8, 13 - i]),
+    ...Array.from({ length: 6 }, (_, i) => [i + 9, 8]),
+    [14, 7], [14, 6],
+    ...Array.from({ length: 5 }, (_, i) => [13 - i, 6]),
+    ...Array.from({ length: 6 }, (_, i) => [8, 5 - i]),
+    [7, 0], [6, 0],
+  ].map(([row, col]) => Object.freeze([row, col])));
+  const HOME_SLOTS = Object.freeze({
+    yellow: Object.freeze([[1,1],[1,3],[3,1],[3,3]].map(Object.freeze)),
+    red: Object.freeze([[1,11],[1,13],[3,11],[3,13]].map(Object.freeze)),
+    blue: Object.freeze([[9,1],[9,3],[11,1],[11,3]].map(Object.freeze)),
+    green: Object.freeze([[9,11],[9,13],[11,11],[11,13]].map(Object.freeze)),
+  });
+  const HOME_LANES = Object.freeze({
+    yellow: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]].map(Object.freeze)),
+    red: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]].map(Object.freeze)),
+    green: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]].map(Object.freeze)),
+    blue: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]].map(Object.freeze)),
+  });
+  const STAR_SQUARES = Object.freeze([8, 21, 34, 47]);
+
 
   function isValidPlayerCount(count) {
     return count === 2 || count === 4;
@@ -107,7 +136,7 @@
   }
 
   return {
-    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES,
+    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES, TRACK_PATH, HOME_SLOTS, HOME_LANES, STAR_SQUARES,
     isValidPlayerCount, colorsForPlayerCount, absOf, countOnTrack,
     legal, validMoves, applyMove, resolveSixStreak, nextTurn,
   };
