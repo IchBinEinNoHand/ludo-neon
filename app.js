@@ -198,9 +198,8 @@ function render(){
  }
  const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");
  const mark=document.createElement("span");mark.className="board-mark";
- const markName=document.createElement("b");markName.textContent="BEYER";mark.append(markName);
- const markEdition=document.createElement("small");markEdition.textContent="LUDO";mark.append(markEdition);
- center.append(mark);grid.append(center);
+ const markLogo=document.createElement("img");markLogo.src="assets/beyer-ludo-icon.svg";markLogo.alt="BEYER LUDO";
+ mark.append(markLogo);center.append(mark);grid.append(center);
  const stack=new Map();
  players.forEach(p=>p.pieces.forEach((pos,i)=>{
    let coords;
