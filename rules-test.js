@@ -105,8 +105,8 @@ test("finished pieces and invalid rolls cannot move", () => {
   assert.throws(() => Rules.applyMove(players, 0, 0, 6), /nicht erlaubt/);
 });
 
-test("the 15x15 board has 52 unique track cells and four six-cell home lanes", () => {
-  const { TRACK_PATH, HOME_LANES, HOME_SLOTS, START_INDEX, SAFE_SQUARES, STAR_SQUARES } = Rules;
+test("the 15x15 board has 52 unique track cells and four five-cell home lanes", () => {
+  const { TRACK_PATH, HOME_LANES, HOME_SLOTS, CENTER_GOAL_SLOTS, START_INDEX, SAFE_SQUARES, STAR_SQUARES } = Rules;
   assert.equal(TRACK_PATH.length, 52);
   assert.equal(new Set(TRACK_PATH.map(([r,c]) => r + "-" + c)).size, 52);
   for (const [r,c] of TRACK_PATH) {
@@ -121,16 +121,34 @@ test("the 15x15 board has 52 unique track cells and four six-cell home lanes", (
     else assert.equal(rowStep + columnStep, 1, `track cells ${i} and ${(i + 1) % TRACK_PATH.length} are adjacent`);
   }
   assert.deepEqual(diagonalTurns, [4, 17, 30, 43], "only the four classic corner turns are diagonal");
+  const expectedLanes = {
+    yellow: [[1,7],[2,7],[3,7],[4,7],[5,7]],
+    red: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+    green: [[13,7],[12,7],[11,7],[10,7],[9,7]],
+    blue: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+  };
   for (const color of Rules.COLORS) {
-    assert.equal(HOME_LANES[color].length, 6);
+    assert.equal(HOME_LANES[color].length, 5);
+    assert.deepEqual(HOME_LANES[color], expectedLanes[color], color + " five-cell home lane");
     assert.equal(HOME_SLOTS[color].length, 4);
     assert.equal(TRACK_PATH[START_INDEX[color]].length, 2);
-    for (const [r,c] of [...HOME_LANES[color], ...HOME_SLOTS[color]]) {
+    for (const [r,c] of [...HOME_LANES[color], ...HOME_SLOTS[color], CENTER_GOAL_SLOTS[color]]) {
       assert.ok(r >= 0 && r < 15 && c >= 0 && c < 15);
     }
+    assert.ok(!HOME_LANES[color].some(([r,c]) => r >= 6 && r <= 8 && c >= 6 && c <= 8), color + " lane stays outside center");
   }
+  assert.deepEqual(CENTER_GOAL_SLOTS, { yellow: [6,6], red: [6,8], green: [8,8], blue: [8,6] });
   assert.deepEqual([...STAR_SQUARES], [8, 21, 34, 47]);
   assert.deepEqual([...SAFE_SQUARES].sort((a,b) => a-b), [0, 8, 13, 21, 26, 34, 39, 47]);
+
+  const trackCells = new Set(TRACK_PATH.map(([r,c]) => r + "-" + c));
+  const laneCells = new Set(Object.values(HOME_LANES).flat().map(([r,c]) => r + "-" + c));
+  const centerCells = new Set(Array.from({ length: 3 }, (_, r) => Array.from({ length: 3 }, (_, c) => (r + 6) + "-" + (c + 6))).flat());
+  const crossCells = new Set(Array.from({ length: 15 }, (_, r) => Array.from({ length: 15 }, (_, c) => ({r,c})))
+    .flat().filter(({r,c}) => (r >= 6 && r <= 8) || (c >= 6 && c <= 8)).map(({r,c}) => r + "-" + c));
+  const coveredCells = new Set([...trackCells, ...laneCells, ...centerCells]);
+  assert.equal(coveredCells.size, 81, "track, home lanes, and center do not overlap");
+  assert.deepEqual([...coveredCells].sort(), [...crossCells].sort(), "all 81 cross cells are assigned");
 });
 
 test("classic board geometry maps all four starts and home lanes to their matching corners", () => {
@@ -140,7 +158,7 @@ test("classic board geometry maps all four starts and home lanes to their matchi
     yellow: [6, 1], red: [1, 8], green: [8, 13], blue: [13, 6],
   };
   const expectedLaneEnds = {
-    yellow: [7, 6], red: [6, 7], green: [7, 8], blue: [8, 7],
+    yellow: [5, 7], red: [7, 9], green: [9, 7], blue: [7, 5],
   };
   const expectedYards = {
     yellow: [[1,1],[1,3],[3,1],[3,3]],
@@ -166,6 +184,17 @@ test("the four center triangles point to their matching home corners", () => {
     green: [[100,100],[50,100],[100,50]],
     blue: [[0,100],[0,50],[50,100]],
   });
+});
+
+test("pieces follow the matching lane and finish inside their center triangle", () => {
+  for (const color of Rules.COLORS) {
+    assert.deepEqual(Rules.boardCoordinate(color, -1, 0), Rules.HOME_SLOTS[color][0], color + " yard slot");
+    assert.deepEqual(Rules.boardCoordinate(color, 0), Rules.TRACK_PATH[Rules.START_INDEX[color]], color + " start");
+    assert.deepEqual(Rules.boardCoordinate(color, 52), Rules.HOME_LANES[color][0], color + " lane entry");
+    assert.deepEqual(Rules.boardCoordinate(color, 56), Rules.HOME_LANES[color][4], color + " final lane field");
+    assert.deepEqual(Rules.boardCoordinate(color, 57), Rules.CENTER_GOAL_SLOTS[color], color + " center triangle");
+    assert.equal(Rules.boardCoordinate(color, 58), null, color + " invalid position");
+  }
 });
 
 console.log(`BEYER LUDO Regeltests: ${checks} Prüfungen erfolgreich.`);

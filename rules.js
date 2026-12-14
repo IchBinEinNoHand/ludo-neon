@@ -35,10 +35,17 @@
     green: Object.freeze([[11,11],[11,13],[13,11],[13,13]].map(Object.freeze)),
   });
   const HOME_LANES = Object.freeze({
-    yellow: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]].map(Object.freeze)),
-    red: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]].map(Object.freeze)),
-    green: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]].map(Object.freeze)),
-    blue: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]].map(Object.freeze)),
+    yellow: Object.freeze([[1,7],[2,7],[3,7],[4,7],[5,7]].map(Object.freeze)),
+    red: Object.freeze([[7,13],[7,12],[7,11],[7,10],[7,9]].map(Object.freeze)),
+    green: Object.freeze([[13,7],[12,7],[11,7],[10,7],[9,7]].map(Object.freeze)),
+    blue: Object.freeze([[7,1],[7,2],[7,3],[7,4],[7,5]].map(Object.freeze)),
+  });
+  // Finished pieces rest in the central triangle that points toward their yard.
+  const CENTER_GOAL_SLOTS = Object.freeze({
+    yellow: Object.freeze([6,6]),
+    red: Object.freeze([6,8]),
+    green: Object.freeze([8,8]),
+    blue: Object.freeze([8,6]),
   });
   // SVG points are [x, y] in a 100x100 central goal. Each triangle's tip
   // faces its matching home corner: yellow TL, red TR, green BR, blue BL.
@@ -65,6 +72,15 @@
     const start = START_INDEX[color];
     if (start === undefined) throw new RangeError("Unbekannte Spielfarbe.");
     return (start + position) % TRACK_LENGTH;
+  }
+
+  function boardCoordinate(color, position, pieceIndex = 0) {
+    if (!Object.prototype.hasOwnProperty.call(START_INDEX, color)) return null;
+    if (!Number.isInteger(position) || position < -1 || position > GOAL) return null;
+    if (position === -1) return HOME_SLOTS[color][pieceIndex] ?? null;
+    if (position < TRACK_LENGTH) return TRACK_PATH[absOf(color, position)];
+    if (position < GOAL) return HOME_LANES[color][position - TRACK_LENGTH] ?? null;
+    return CENTER_GOAL_SLOTS[color];
   }
 
   function countOnTrack(players, absolute) {
@@ -145,8 +161,8 @@
   }
 
   return {
-    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES, TRACK_PATH, HOME_SLOTS, HOME_LANES, CENTER_TRIANGLES, STAR_SQUARES,
-    isValidPlayerCount, colorsForPlayerCount, absOf, countOnTrack,
+    TRACK_LENGTH, GOAL, COLORS, START_INDEX, SAFE_SQUARES, TRACK_PATH, HOME_SLOTS, HOME_LANES, CENTER_TRIANGLES, CENTER_GOAL_SLOTS, STAR_SQUARES,
+    isValidPlayerCount, colorsForPlayerCount, absOf, boardCoordinate, countOnTrack,
     legal, validMoves, applyMove, resolveSixStreak, nextTurn,
   };
 });

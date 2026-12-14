@@ -189,10 +189,7 @@ function render(){
  mark.append(markLogo);center.append(mark);grid.append(center);
  const stack=new Map();
  players.forEach(p=>p.pieces.forEach((pos,i)=>{
-   let coords;
-   if(pos===-1)coords=homes[p.color][i];
-   else if(pos<52)coords=path[LudoRules.absOf(p.color,pos)];
-   else coords=lanes[p.color][Math.min(pos-52,5)];
+   const coords=LudoRules.boardCoordinate(p.color,pos,i);
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
    const tok=document.createElement("button");
    tok.className="token c-"+p.color+(pos===-1?" home-token":"")+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
