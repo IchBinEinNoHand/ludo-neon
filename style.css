@@ -364,94 +364,91 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
-/* LUDO NEON v0.8 – klassisches Brett mit dezenter Neon-Identität */
-.board{background:#101a2d;border:calc(var(--bs) * .012) solid #d5deeb;border-radius:calc(var(--bs) * .018);box-shadow:0 0 0 2px #263b5d,0 12px 30px #0009,0 0 26px color-mix(in srgb,var(--pc) 16%,transparent)}
-.cell{border:1px solid #9aa8bb;border-radius:0;background:linear-gradient(145deg,#f1f3f5,#dce3eb);color:#24334b}
-.cell.lane{background:color-mix(in srgb,var(--tc) 34%,#edf0f4)}
-.cell.start{background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc));box-shadow:inset 0 0 0 1px #ffffffaa}
-.cell.start::after{color:#15233a;text-shadow:none;font-weight:900}
-.cell.safe::after{color:#3e5878;text-shadow:none}
-.yard{border-radius:0;border:2px solid color-mix(in srgb,var(--tc) 72%,#26364f);background:color-mix(in srgb,var(--tc) 58%,#e8edf3);box-shadow:inset 0 0 0 2px #ffffffaa}
-.yard.active{box-shadow:inset 0 0 0 3px #fff,0 0 14px color-mix(in srgb,var(--tc) 36%,transparent);filter:none}
-.yard-inner{inset:12%;border-radius:0;background:#f4f6f8;border:2px solid color-mix(in srgb,var(--tc) 62%,#66768b);box-shadow:inset 0 2px 6px #0002}
-.yard-slot{border:2px solid color-mix(in srgb,var(--tc) 70%,#fff);background:color-mix(in srgb,var(--tc) 22%,#fff);box-shadow:inset 0 1px 3px #0002}
-.yard-name{color:#26364d;text-shadow:none;letter-spacing:.08em}
-.center-cell{border-radius:0;border:1px solid #9aa8bb}
-.center-cell::after{background:#15233a;color:#a6f7ff;box-shadow:0 0 10px #5ff3ff66}
-.token .piece{box-shadow:0 2px 5px #0006,0 0 0 1px #ffffffaa;border-width:max(1.5px,calc(var(--bs) * .0035))}
-.dock{background:transparent;border:0;box-shadow:none;padding:2px 0}
-.player-chip{background:#0b1322;border-radius:10px}
-.board-wrap{padding:0}
-@media (prefers-reduced-motion:reduce){.token,.token .piece,.dice-btn,.hero-board{animation:none!important;transition:none!important}}
-.cell.yard-cell{background:color-mix(in srgb,var(--tc) 48%,#e8edf3);border-color:color-mix(in srgb,var(--tc) 42%,#9aa8bb)}
-.cell.home-slot{background:radial-gradient(circle,#fff 0 30%,color-mix(in srgb,var(--tc) 25%,#edf0f4) 31% 68%,color-mix(in srgb,var(--tc) 60%,#fff) 69% 100%);box-shadow:inset 0 0 0 1px #ffffffcc}
-
-/* LUDO NEON v0.8 – klassisches Brett mit dezenter Neon-Identität */
-.board{background:#101a2d;border:calc(var(--bs) * .012) solid #d5deeb;border-radius:calc(var(--bs) * .018);box-shadow:0 0 0 2px #263b5d,0 12px 30px #0009,0 0 26px color-mix(in srgb,var(--pc) 16%,transparent)}
-.cell{border:1px solid #9aa8bb;border-radius:0;background:linear-gradient(145deg,#f1f3f5,#dce3eb);color:#24334b}
-.cell.lane{background:color-mix(in srgb,var(--tc) 34%,#edf0f4)}
-.cell.start{background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 72%,#fff),var(--tc));box-shadow:inset 0 0 0 1px #ffffffaa}
-.cell.start::after{color:#15233a;text-shadow:none;font-weight:900}
-.cell.safe::after{color:#3e5878;text-shadow:none}
-.yard{border-radius:0;border:2px solid color-mix(in srgb,var(--tc) 72%,#26364f);background:color-mix(in srgb,var(--tc) 58%,#e8edf3);box-shadow:inset 0 0 0 2px #ffffffaa}
-.yard.active{box-shadow:inset 0 0 0 3px #fff,0 0 14px color-mix(in srgb,var(--tc) 36%,transparent);filter:none}
-.yard-inner{inset:12%;border-radius:0;background:#f4f6f8;border:2px solid color-mix(in srgb,var(--tc) 62%,#66768b);box-shadow:inset 0 2px 6px #0002}
-.yard-slot{border:2px solid color-mix(in srgb,var(--tc) 70%,#fff);background:color-mix(in srgb,var(--tc) 22%,#fff);box-shadow:inset 0 1px 3px #0002}
-.yard-name{color:#26364d;text-shadow:none;letter-spacing:.08em}
-.center-cell{border-radius:0;border:1px solid #9aa8bb}
-.center-cell::after{background:#15233a;color:#a6f7ff;box-shadow:0 0 10px #5ff3ff66}
-.token .piece{box-shadow:0 2px 5px #0006,0 0 0 1px #ffffffaa;border-width:max(1.5px,calc(var(--bs) * .0035))}
-.dock{background:transparent;border:0;box-shadow:none;padding:2px 0}
-.player-chip{background:#0b1322;border-radius:10px}
-.board-wrap{padding:0}
-@media (prefers-reduced-motion:reduce){.token,.token .piece,.dice-btn,.hero-board{animation:none!important;transition:none!important}}
-.cell.yard-cell{background:color-mix(in srgb,var(--tc) 48%,#e8edf3);border-color:color-mix(in srgb,var(--tc) 42%,#9aa8bb)}
-.cell.home-slot{background:radial-gradient(circle,#fff 0 30%,color-mix(in srgb,var(--tc) 25%,#edf0f4) 31% 68%,color-mix(in srgb,var(--tc) 60%,#fff) 69% 100%);box-shadow:inset 0 0 0 1px #ffffffcc}
-
-
-/* Classic board orientation: Yellow top-left, Red top-right, Green bottom-right, Blue bottom-left */
+/* BEYER LUDO 1.0 — board colors, raised track and mobile pieces */
+.board{
+  --pad:calc(var(--bs) * .045);
+  border:2px solid #aebbd0;
+  border-radius:calc(var(--bs) * .022);
+  background:linear-gradient(145deg,#1b2b47,#0c1424 62%,#111d32);
+  box-shadow:inset 0 0 0 3px #0b1322,0 0 0 2px #263b5d,0 12px 30px #0009,0 0 26px color-mix(in srgb,var(--pc) 16%,transparent);
+}
+.board-grid,.token-layer{inset:var(--pad)}
+.board-grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
+.cell{
+  position:relative;display:grid;place-items:center;min-width:0;min-height:0;
+  border:1px solid #c1cad6;border-radius:1px;
+  background:linear-gradient(145deg,#fbfcfe,#e7ebf1);color:#24334b;
+}
+.cell.track-cell{
+  background:linear-gradient(145deg,#ffffff,#e9edf3);
+  border-color:#b9c3cf;
+}
+.cell.yard-cell{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 88%,#ffffff),color-mix(in srgb,var(--tc) 78%,#102038));
+  border-color:color-mix(in srgb,var(--tc) 70%,#ffffff);
+  box-shadow:inset 0 0 0 1px #ffffff66;
+}
+.cell.home-pad{
+  background:linear-gradient(145deg,#fbfcfe,#edf1f6);
+  border-color:#d5dde7;box-shadow:inset 0 1px 4px #17243a12;
+}
+.cell.lane:not(.yard-cell){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 78%,#ffffff),color-mix(in srgb,var(--tc) 88%,#13223a));
+  border-color:color-mix(in srgb,var(--tc) 68%,#ffffff);
+  box-shadow:inset 0 0 0 1px #ffffff80;
+}
+.cell.start{
+  z-index:1;background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 72%,#ffffff),var(--tc));
+  border:2px solid #ffffff;box-shadow:inset 0 0 0 1px #17243a55,0 0 8px color-mix(in srgb,var(--tc) 42%,transparent);
+}
+.cell.start::after{
+  content:"➜";font-size:calc(var(--bs) / 15 * .5);font-weight:900;color:#17243a;
+  text-shadow:none;transform:rotate(var(--rot,0deg));
+}
 .cell.start.c-yellow{--rot:0deg}
 .cell.start.c-red{--rot:90deg}
 .cell.start.c-green{--rot:180deg}
 .cell.start.c-blue{--rot:-90deg}
+.cell.safe::after{content:"✦";color:#445875;text-shadow:0 1px 1px #ffffffaa}
+.cell.active-lane{animation:lane-glow 1.8s ease-in-out infinite}
+@keyframes lane-glow{50%{filter:brightness(1.16)}}
 
-/* Ludo-King-style board fields: clear track, colored home columns, white yards */
-.cell.track-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;color:#24334b}
-.cell.lane:not(.yard-cell){background:color-mix(in srgb,var(--tc) 72%,#ffffff)!important;border-color:#aab5c2!important}
-.cell.start{background:var(--tc)!important;border:2px solid #ffffff!important;box-shadow:inset 0 0 0 1px #25344a55!important}
-.cell.start::after{color:#17243a!important;text-shadow:none!important;font-weight:900}
-.cell.safe::after{color:#64748b!important;text-shadow:none!important}
-.cell.yard-cell{background:color-mix(in srgb,var(--tc) 82%,#ffffff)!important;border-color:#ffffff!important}
-.cell.home-pad{background:#f8fafc!important;border-color:#f8fafc!important;box-shadow:none!important}
-.cell.home-slot{background:radial-gradient(circle,#fff 0 48%,color-mix(in srgb,var(--tc) 22%,#fff) 49% 72%,color-mix(in srgb,var(--tc) 75%,#fff) 73% 100%)!important;border:2px solid #fff!important;box-shadow:inset 0 1px 3px #0002!important}
-.center-art{grid-row:7/span 3;grid-column:7/span 3;z-index:3;pointer-events:none;position:relative;
- background:conic-gradient(from -45deg,#ff4f6d 0 25%,#2fe3a0 25% 50%,#4ea4ff 50% 75%,#ffd23f 75% 100%);
- clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
- border:1px solid #aab5c2}
+.center-art{
+  grid-row:7/span 3;grid-column:7/span 3;z-index:3;position:relative;pointer-events:none;
+  border:1px solid #c1cad6;
+  background:conic-gradient(from -45deg,#ff4f6d 0 25%,#2fe3a0 25% 50%,#4ea4ff 50% 75%,#ffd23f 75% 100%);
+}
+.board-mark{
+  position:absolute;inset:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid #bafcff;border-radius:50%;
+  background:radial-gradient(circle at 35% 22%,#263d5a,#07101f 68%);
+  box-shadow:0 0 10px #5ff3ffcc,0 0 0 2px #07101f;color:#f5feff;
+}
+.board-mark b{font-size:clamp(4px,calc(var(--bs) * .023),10px);line-height:1;font-weight:950;letter-spacing:.04em}
+.board-mark small{font-size:clamp(3px,calc(var(--bs) * .012),5px);line-height:1.2;font-weight:800;letter-spacing:.16em;color:var(--cyan)}
 
-/* LUDO NEON 3D tokens and dice – top-down view */
-.token{filter:drop-shadow(0 3px 2px #020617aa);transform:translateY(-2px)}
-.token .piece{
-  inset:8% 10% 16%;
-  border-radius:48% 48% 42% 42%;
-  background:
-    radial-gradient(ellipse at 30% 18%,#ffffffd9 0 7%,#ffffff55 8% 16%,transparent 34%),
-    linear-gradient(145deg,color-mix(in srgb,var(--tc) 48%,#fff),var(--tc) 48%,color-mix(in srgb,var(--tc) 75%,#000) 100%);
-  border:1px solid #ffffffc9;
-  box-shadow:inset 0 3px 5px #ffffff8a,inset 0 -5px 7px #0005,0 4px 0 color-mix(in srgb,var(--tc) 55%,#000),0 6px 8px #0008;
+/* The four home pieces sit inside white yards; their color rings match their home. */
+.token{
+  filter:drop-shadow(0 3px 2px #020617aa);
+  transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--s,1)) translateY(-2px);
 }
-.token .piece::after{
-  inset:26%;border:1px solid #ffffffa8;
-  background:radial-gradient(circle at 35% 25%,#ffffff55,transparent 65%);
-  box-shadow:inset 0 1px 3px #0004;
+.token.home-token{isolation:isolate;background:none;border:0;box-shadow:none}
+.token.home-token::before{
+  content:"";display:block;position:absolute;inset:12%;z-index:0;pointer-events:none;border-radius:50%;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 48%,#ffffff),var(--tc) 58%,color-mix(in srgb,var(--tc) 75%,#000));
+  border:2px solid #ffffff;
+  box-shadow:inset 0 2px 4px #ffffff66,inset 0 -3px 5px #0003,0 2px 5px #0005,0 0 8px color-mix(in srgb,var(--tc) 38%,transparent);
 }
-.token.selectable .piece{animation:bob3d 1s ease-in-out infinite}
+.token .piece-figure{
+  position:absolute;inset:-12% -3% -3%;display:block;width:106%;height:118%;overflow:visible;
+  z-index:1;filter:drop-shadow(0 1.5px 1.2px #020617b8);pointer-events:none;
+}
+.token.selectable .piece-figure{animation:bob3d 1s ease-in-out infinite}
 @keyframes bob3d{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.035)}}
+
 .dice{
-  border-radius:13px;
-  background:linear-gradient(145deg,#ffffff 0%,#e8eef8 42%,#c2cee0 100%);
-  border:1px solid #ffffff;
-  box-shadow:inset 0 2px 3px #fff, inset 0 -4px 7px #71819a88, 0 5px 0 #8291a7,0 8px 13px #0008;
+  border-radius:13px;background:linear-gradient(145deg,#ffffff 0%,#e8eef8 42%,#c2cee0 100%);
+  border:1px solid #ffffff;box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px #71819a88,0 5px 0 #8291a7,0 8px 13px #0008;
   transform-style:preserve-3d;
 }
 .dice i{background:radial-gradient(circle at 35% 25%,#5b6b85,#111b31 70%)}
@@ -464,103 +461,24 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
   100%{transform:perspective(220px) rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(1)}
 }
 
-/* Definitive board palette and cell hierarchy */
-.cell.yard-cell{background:var(--tc)!important;border-color:#ffffff!important}
-.cell.home-pad{background:#f8fafc!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-slot{background:radial-gradient(circle,#ffffff 0 48%,color-mix(in srgb,var(--tc) 24%,#ffffff) 49% 73%,var(--tc) 74% 100%)!important;border:2px solid #ffffff!important;box-shadow:inset 0 1px 3px #0002!important}
-.cell.track-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;color:#24334b}
-.cell.lane:not(.yard-cell){background:var(--tc)!important;border-color:#ffffff!important}
-.cell.start{background:var(--tc)!important;border:2px solid #ffffff!important;box-shadow:inset 0 0 0 1px #25344a55!important}
-.cell.start::after{color:#17243a!important;text-shadow:none!important;font-weight:900}
-.cell.safe::after{color:#64748b!important;text-shadow:none!important}
-
-
-/* Refined home zones: remove colored outer boxes; tint only the four token pads */
-.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-pad{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-slot{
- background:radial-gradient(circle,#ffffff 0 42%,color-mix(in srgb,var(--tc) 78%,#ffffff) 44% 100%)!important;
- border:2px solid color-mix(in srgb,var(--tc) 65%,#ffffff)!important;
- border-radius:50%!important;
- box-shadow:inset 0 1px 3px #0002,0 0 8px color-mix(in srgb,var(--tc) 22%,transparent)!important;
+.brand-mark{
+  width:38px;height:38px;display:grid;place-items:center;border:1px solid #5ff3ff88;border-radius:12px;
+  color:#eaffff;font-size:23px;font-weight:950;font-style:italic;text-shadow:0 0 14px var(--cyan);
+  background:linear-gradient(145deg,#2c8a9c,#171c45 65%,#321f55);box-shadow:0 0 18px #5ff3ff33,inset 0 1px 5px #ffffff5e;
 }
-/* Start arrows take precedence; stars are only drawn on the four separate safe tiles */
-.cell.start::after{content:"➜"!important;transform:rotate(var(--rot,0deg));color:#17243a!important}
-.cell.safe::after{content:"✦"!important;color:#26364d!important;text-shadow:none!important}
-
-
-/* Actual 2x2 home pads: solid player colors, no circular rings */
-.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-pad{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-slot{border:2px solid #fff!important;border-radius:3px!important;box-shadow:inset 0 1px 3px #0002,0 0 5px #0001!important}
-.cell.home-slot.home-yellow{background:#ffd21f!important}
-.cell.home-slot.home-red{background:#ff315d!important}
-.cell.home-slot.home-green{background:#20d99b!important}
-.cell.home-slot.home-blue{background:#1688f5!important}
-
-
-
-/* Home base: use token pseudo-element so it is always visible beneath each piece */
-.token.home-token{isolation:isolate}
-.token.home-token::before{content:none!important}
-.token.home-token .home-tile{
- display:block!important;position:absolute;inset:1%;
- border:2px solid #ffffff;border-radius:3px;
- background:var(--tc);
- box-shadow:inset 0 1px 3px #0002,0 1px 3px #0003;
- z-index:0;pointer-events:none
+.brand small{font-size:8px;letter-spacing:2px}
+.orientation-guard{
+  position:fixed;inset:0;z-index:1000;display:none;place-content:center;justify-items:center;gap:12px;
+  padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#15264c,#05070f 72%);color:var(--text);
 }
-.token.home-token .piece{z-index:1}
-
-
-/* Guaranteed visible colored home square: paint the token button itself */
-.token.home-token{
- background:var(--tc)!important;
- border:2px solid #ffffff!important;
- border-radius:3px!important;
- box-shadow:inset 0 1px 3px #0002,0 1px 3px #0003!important;
+.orientation-guard>span{
+  display:grid;place-items:center;width:68px;height:68px;border:1px solid #5ff3ff88;border-radius:20px;
+  color:var(--cyan);font-size:38px;text-shadow:0 0 18px var(--cyan);box-shadow:0 0 24px #5ff3ff24;
 }
-.token.home-token .home-tile{display:none!important}
-.token.home-token::before{content:none!important}
-.token.home-token .piece{z-index:1}
-
-
-/* Exact reference: white yard field, four solid colored home squares under pieces */
-.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-pad{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-slot{border:2px solid #fff!important;border-radius:3px!important;box-shadow:inset 0 1px 3px #0002,0 1px 3px #0002!important}
-.cell.home-slot.home-yellow{background:#ffd21f!important}
-.cell.home-slot.home-red{background:#ff315d!important}
-.cell.home-slot.home-green{background:#20d99b!important}
-.cell.home-slot.home-blue{background:#1688f5!important}
-.token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
-
-
-/* Reference board: color the complete inner 4x4 home base; outer border stays white */
-.cell.yard-cell{background:#f7f8fa!important;border-color:#b9c3cf!important;box-shadow:none!important}
-.cell.home-pad.c-yellow{background:#ffd21f!important}
-.cell.home-pad.c-red{background:#ff315d!important}
-.cell.home-pad.c-green{background:#20d99b!important}
-.cell.home-pad.c-blue{background:#1688f5!important}
-.cell.home-slot{background:inherit!important}
-.token.home-token::before,.token.home-token .home-tile{display:none!important;content:none!important}
-
-
-/* Home spots follow the exact token coordinates; no detached grid overlays */
-.cell.home-pad,.cell.home-slot{background:#f7f8fa!important}
-.token.home-token{isolation:isolate}
-.token.home-token::before{
- content:""!important;display:block!important;position:absolute;inset:5%;
- border-radius:50%;background:var(--tc)!important;
- border:2px solid #ffffff!important;
- box-shadow:inset 0 2px 4px #ffffff66,inset 0 -3px 5px #0003,0 2px 5px #0005,0 0 8px color-mix(in srgb,var(--tc) 45%,transparent);
- z-index:0;pointer-events:none
-}
-.token.home-token .piece{z-index:1}
-
-
-/* BEYER LUDO v1 mobile: portrait-only layout */
+.orientation-guard>b{font-size:23px;letter-spacing:-.02em}
+.orientation-guard>small{max-width:280px;color:#aab6d3;font-size:14px;line-height:1.5}
 @media (orientation:landscape){
+  .orientation-guard{display:grid}
   .screen-game .game-grid{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;overflow-y:auto!important}
   .screen-game .board-wrap{order:2!important;width:min(94vw,calc(100dvh - 190px))!important}
   .screen-game .game-top{order:1!important;width:100%!important}
@@ -570,25 +488,6 @@ h2{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;margin:8px 0 14px;font
   .screen-home .hero-board{width:min(52vw,34vh)!important}
   .screen-home .home-actions{grid-template-columns:1fr!important}
 }
-
-/* BEYER LUDO 1.0 identity, miniature people and portrait-only web fallback. */
-.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #5ff3ff88;border-radius:12px;
-  color:#eaffff;font-size:23px;font-weight:950;font-style:italic;text-shadow:0 0 14px var(--cyan);
-  background:linear-gradient(145deg,#2c8a9c,#171c45 65%,#321f55);box-shadow:0 0 18px #5ff3ff33,inset 0 1px 5px #ffffff5e}
-.brand small{font-size:8px;letter-spacing:2px}
-.token{transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--s,1)) translateY(-2px)}
-.token .piece-figure{position:absolute;inset:-12% -3% -3%;display:block;width:106%;height:118%;overflow:visible;
-  filter:drop-shadow(0 1.5px 1.2px #020617b8);pointer-events:none}
-.token.selectable .piece-figure{animation:bob3d 1s ease-in-out infinite}
-.board-mark{position:absolute;inset:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  border:1px solid #bafcff;border-radius:50%;background:radial-gradient(circle at 35% 22%,#263d5a,#07101f 68%);
-  box-shadow:0 0 10px #5ff3ffcc,0 0 0 2px #07101f;color:#f5feff}
-.board-mark b{font-size:clamp(4px,calc(var(--bs) * .023),10px);line-height:1;font-weight:950;letter-spacing:.04em}
-.board-mark small{font-size:clamp(3px,calc(var(--bs) * .012),5px);line-height:1.2;font-weight:800;letter-spacing:.16em;color:var(--cyan)}
-.orientation-guard{position:fixed;inset:0;z-index:1000;display:none;place-content:center;justify-items:center;gap:12px;
-  padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#15264c,#05070f 72%);color:var(--text)}
-.orientation-guard>span{display:grid;place-items:center;width:68px;height:68px;border:1px solid #5ff3ff88;border-radius:20px;
-  color:var(--cyan);font-size:38px;text-shadow:0 0 18px var(--cyan);box-shadow:0 0 24px #5ff3ff24}
-.orientation-guard>b{font-size:23px;letter-spacing:-.02em}
-.orientation-guard>small{max-width:280px;color:#aab6d3;font-size:14px;line-height:1.5}
-@media (orientation:landscape){.orientation-guard{display:grid}}
+@media (prefers-reduced-motion:reduce){
+  .token,.token .piece-figure,.dice-btn,.hero-board{animation:none!important;transition:none!important}
+}
