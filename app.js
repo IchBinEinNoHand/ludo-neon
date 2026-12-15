@@ -18,7 +18,7 @@ $("onlineBtn").onclick=()=>show("online");
 // Supabase-Konfiguration: Publishable Key ist für Browser-Apps vorgesehen.
 const SUPABASE_URL="https://dxvmqltmwlsnttppaumz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_TA-8eBF487EE-RkrUm96Ww_Le-wbYRF";
-let supabaseClient=null, roomChannel=null, activeRoom=null, remoteGame=false, remoteState=null;
+let supabaseClient=null, roomChannel=null, activeRoom=null, remoteGame=false, remoteState=null, currentUserId=null;
 function setOnlineMessage(message,isError=false){const el=$("onlineFeedback");if(el){el.textContent=message;el.classList.toggle("error",isError);}}
 function getSupabase(){
  if(supabaseClient)return supabaseClient;
@@ -30,10 +30,11 @@ async function ensureGuest(){
  const client=getSupabase();
  const {data:{session},error:sessionError}=await client.auth.getSession();
  if(sessionError)throw sessionError;
- if(session?.user)return session.user;
+ if(session?.user){currentUserId=session.user.id;return session.user;}
  const {data,error}=await client.auth.signInAnonymously();
  if(error)throw error;
  if(!data.user)throw new Error("Gastkonto konnte nicht erstellt werden.");
+ currentUserId=data.user.id;
  return data.user;
 }
 function cleanOnlineName(){
@@ -172,7 +173,7 @@ $("passOnlineTurn").onclick=async()=>{
 };
 
 // Einen zuletzt verwendeten Raum nach einem Reload wieder öffnen, sofern die Sitzung noch Mitglied ist.
-(async()=>{try{const saved=JSON.parse(localStorage.getItem("ludo-neon-room")||"null");if(!saved?.id)return;const client=getSupabase();const {data:{session}}=await client.auth.getSession();if(!session?.user)return;activeRoom={id:saved.id,room_code:saved.code,status:"waiting",max_players:4};await refreshLobby();subscribeToRoom();}catch{/* Kein automatischer Wiederbeitritt: Nutzer kann den Code erneut eingeben. */}})();
+(async()=>{try{const saved=JSON.parse(localStorage.getItem("ludo-neon-room")||"null");if(!saved?.id)return;const client=getSupabase();const {data:{session}}=await client.auth.getSession();if(!session?.user)return;currentUserId=session.user.id;activeRoom={id:saved.id,room_code:saved.code,status:"waiting",max_players:4};await refreshLobby();subscribeToRoom();}catch{/* Kein automatischer Wiederbeitritt: Nutzer kann den Code erneut eingeben. */}})();
 $("startGame").onclick=()=>{remoteGame=false;remoteState=null;$("onlineGameNote").classList.add("hidden");let n=+$("playerCount").value;players=selectedColors(n).map((c,i)=>({color:c,name:$("name"+i).value.trim()||colorNames[c],pieces:[-1,-1,-1,-1]}));turn=0;dice=0;finished=false;sixCount=0;render();show("game")};
 $("newGame").onclick=()=>{if(confirm("Spiel wirklich neu starten?")){$("startGame").click();}};
 function cellKey(r,c){return r+"-"+c}
@@ -224,12 +225,16 @@ function render(){
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
    const tok=document.createElement("button");
    tok.className="token c-"+p.color+(pos===-1?" home-token":"")+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
-   tok.dataset.playerIndex=players.indexOf(p);tok.dataset.pieceIndex=i;
+   const playerIndex=players.indexOf(p);
+   tok.dataset.playerIndex=playerIndex;tok.dataset.pieceIndex=i;
+   const isOwnTurn=playerIndex===turn&&(!remoteGame||p.user_id===currentUserId);
+   tok.disabled=!isOwnTurn;
    const homePoint=pos===-1?0.5:0;
    tok.style.setProperty("--x",coords[1]-homePoint);tok.style.setProperty("--y",coords[0]-homePoint);
    if(n){const offsets=[[18,-18],[-18,18],[18,18],[-18,-18]];const [dx,dy]=offsets[(n-1)%offsets.length];tok.style.setProperty("--dx",dx+"%");tok.style.setProperty("--dy",dy+"%");tok.style.setProperty("--s",n>1?".78":"1");}
    tok.append(humanFigure(p.color,"piece-"+players.indexOf(p)+"-"+i));
-   tok.setAttribute("aria-label",p.name+" – Figur "+(i+1));tok.onclick=()=>move(i);layer.append(tok);
+   tok.setAttribute("aria-label",p.name+" – Figur "+(i+1));
+   tok.onclick=()=>move(playerIndex,i);layer.append(tok);
  }));
  let p=players[turn];$("turnName").textContent=p.name;$("turnColor").textContent=colorNames[p.color].toUpperCase();
  $("game").style.setProperty("--pc",hex[p.color]);
@@ -366,8 +371,9 @@ $("roll").onclick=async()=>{
   render();
  }finally{rollingDice=false;}
 };
-async function move(i){
- if(!validMoves.includes(i)||!dice||moving||rollingDice)return;
+async function move(playerIndex,i){
+ if(playerIndex!==turn||!validMoves.includes(i)||!dice||moving||rollingDice)return;
+ if(remoteGame&&players[playerIndex]?.user_id!==currentUserId)return;
  if(remoteGame){
   moving=true;
   try{const {data,error}=await getSupabase().rpc("move_game_piece",{p_room_id:activeRoom.id,p_piece:i});if(error)throw error;remoteState=data;await refreshRemoteGame();}
