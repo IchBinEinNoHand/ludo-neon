@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const screens=["home","setup","online","lobby","game"];
 const colors=LudoRules.COLORS, colorNames={red:"Rot",blue:"Blau",green:"Grün",yellow:"Gelb"};
 let players=[],turn=0,dice=0,finished=false,validMoves=[],sixCount=0;
+let moving=false,rollingDice=false,remoteRefreshBusy=false,remoteRefreshQueued=false;
 const path=LudoRules.TRACK_PATH;
 const starSquares=new Set([...LudoRules.STAR_SQUARES, ...Object.values(LudoRules.START_INDEX)]);
 const homes=LudoRules.HOME_SLOTS;
@@ -111,19 +112,48 @@ $("backLobby").onclick=()=>show("online");
 
 async function refreshRemoteGame(){
  if(!activeRoom)return;
- const {data,error}=await getSupabase().from("game_states").select("state").eq("room_id",activeRoom.id).single();
- if(error)throw error;
- const state=data.state;
- if(!state?.players?.length)return;
- remoteState=state;remoteGame=true;
- players=state.players.map(p=>({color:p.color,name:p.name,pieces:p.pieces.map(Number),user_id:p.user_id}));
- turn=Number(state.turn)||0;dice=state.dice===null?0:Number(state.dice)||0;
- finished=!!state.finished;sixCount=Number(state.six_count)||0;
- validMoves=dice&&!finished?LudoRules.validMoves(players,turn,dice):[];
- render();
- $("onlineGameNote").classList.remove("hidden");
- if(!$("game").classList.contains("hidden"))return;
- show("game");
+ if(remoteRefreshBusy){remoteRefreshQueued=true;return;}
+ remoteRefreshBusy=true;
+ try{
+  const {data,error}=await getSupabase().from("game_states").select("state").eq("room_id",activeRoom.id).single();
+  if(error)throw error;
+  const state=data.state;
+  if(!state?.players?.length)return;
+  const wasRemoteGame=remoteGame,previousDice=dice;
+  const previousPlayers=players.map(p=>({...p,pieces:[...p.pieces]}));
+  const nextPlayers=state.players.map(p=>({color:p.color,name:p.name,pieces:p.pieces.map(Number),user_id:p.user_id}));
+  const nextDice=state.dice===null?0:Number(state.dice)||0;
+  const samePlayers=wasRemoteGame&&previousPlayers.length===nextPlayers.length&&previousPlayers.every((p,i)=>p.color===nextPlayers[i].color);
+  if(samePlayers){
+   const moved=findProgressChange(previousPlayers,nextPlayers);
+   if(moved){
+    const token=findPieceToken(moved.playerIndex,moved.pieceIndex);
+    const captured=getCapturedPieces(previousPlayers,nextPlayers);
+    moving=true;
+    try{
+     await animatePieceSteps(token,moved.color,moved.pieceIndex,moved.from,moved.to);
+     await Promise.all(captured.map(animateCapturedToken));
+    }finally{moving=false;}
+   }
+  }
+  if(wasRemoteGame&&previousDice===0&&nextDice>0){
+   rollingDice=true;
+   try{await animateDiceRoll(nextDice);}finally{rollingDice=false;}
+  }
+  remoteState=state;remoteGame=true;players=nextPlayers;
+  turn=Number(state.turn)||0;dice=nextDice;
+  finished=!!state.finished;sixCount=Number(state.six_count)||0;
+  validMoves=dice&&!finished?LudoRules.validMoves(players,turn,dice):[];
+  render();
+  $("onlineGameNote").classList.remove("hidden");
+  if($("game").classList.contains("hidden"))show("game");
+ }finally{
+  remoteRefreshBusy=false;
+  if(remoteRefreshQueued){
+   remoteRefreshQueued=false;
+   setTimeout(()=>refreshRemoteGame().catch(e=>setOnlineMessage(e.message,true)),0);
+  }
+ }
 }
 async function startOnlineGame(){
  if(!activeRoom)return;
@@ -151,7 +181,6 @@ function render(){
  const grid=$("boardGrid"),layer=$("tokenLayer");grid.innerHTML="";layer.innerHTML="";
  const trackMap=new Map(path.map((p,i)=>[cellKey(...p),i]));
  const laneMap=new Map();Object.entries(lanes).forEach(([color,coords])=>coords.forEach(p=>laneMap.set(cellKey(...p),color)));
- const homeSlotMap=new Map(Object.entries(homes).flatMap(([color,coords])=>coords.map(([r,c])=>[cellKey(r,c),color])));
  const startMap=new Map(Object.entries(LudoRules.START_INDEX).map(([color,i])=>[cellKey(...path[i]),color]));
 
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
@@ -166,8 +195,6 @@ function render(){
        (r>=10&&r<=13&&(c>=10&&c<=13));
      if(inPad)el.classList.add("home-pad");
    }
-   if(homeSlotMap.has(k))el.classList.add("home-slot","c-"+homeSlotMap.get(k));
-
    if(startMap.has(k))el.classList.add("start","c-"+startMap.get(k));
    if(laneMap.has(k))el.classList.add("lane","c-"+laneMap.get(k));
    if(trackMap.has(k)){
@@ -176,6 +203,10 @@ function render(){
    }
    grid.append(el);
  }
+ Object.entries(homes).forEach(([color,points])=>points.forEach(([row,col])=>{
+   const spot=document.createElement("span");spot.className="home-spot c-"+color;
+   spot.style.setProperty("--x",col);spot.style.setProperty("--y",row);grid.append(spot);
+ }));
  const svgNS="http://www.w3.org/2000/svg";
  const center=document.createElement("div");center.className="center-art";center.setAttribute("aria-hidden","true");
  const triangles=document.createElementNS(svgNS,"svg");triangles.classList.add("center-triangles");triangles.setAttribute("viewBox","0 0 100 100");triangles.setAttribute("preserveAspectRatio","none");triangles.setAttribute("focusable","false");
@@ -193,7 +224,9 @@ function render(){
    const k=cellKey(...coords),n=stack.get(k)||0;stack.set(k,n+1);
    const tok=document.createElement("button");
    tok.className="token c-"+p.color+(pos===-1?" home-token":"")+(p===players[turn]&&validMoves.includes(i)?" selectable":"");
-   tok.style.setProperty("--x",coords[1]);tok.style.setProperty("--y",coords[0]);
+   tok.dataset.playerIndex=players.indexOf(p);tok.dataset.pieceIndex=i;
+   const homePoint=pos===-1?0.5:0;
+   tok.style.setProperty("--x",coords[1]-homePoint);tok.style.setProperty("--y",coords[0]-homePoint);
    if(n){const offsets=[[18,-18],[-18,18],[18,18],[-18,-18]];const [dx,dy]=offsets[(n-1)%offsets.length];tok.style.setProperty("--dx",dx+"%");tok.style.setProperty("--dy",dy+"%");tok.style.setProperty("--s",n>1?".78":"1");}
    tok.append(humanFigure(p.color,"piece-"+players.indexOf(p)+"-"+i));
    tok.setAttribute("aria-label",p.name+" – Figur "+(i+1));tok.onclick=()=>move(i);layer.append(tok);
@@ -207,9 +240,81 @@ function render(){
  $("prompt").textContent=validMoves.length?"Welche Figur ziehst du?":"Bereit?";
  $("subPrompt").textContent=dice?`Du hast eine ${dice} gewürfelt.`:"Würfle, um deinen Zug zu beginnen.";
  setDice(dice);
- $("roll").disabled=!!dice||finished;$("roll").classList.toggle("ready",!$("roll").disabled);$("roll").classList.toggle("has-value",!!dice);
+ $("roll").disabled=!!dice||finished||moving||rollingDice;$("roll").classList.toggle("ready",!$("roll").disabled);$("roll").classList.toggle("has-value",!!dice);
  $("playerStrip").innerHTML=players.map((q,i)=>`<div class="player-chip c-${q.color} ${i===turn?"active":""}"><span class="dot"></span><span class="pc-copy"><span class="pc-name"></span><span class="pc-meta">${q.pieces.filter(x=>x===57).length}/4 im Ziel</span></span></div>`).join("");
  [...$("playerStrip").querySelectorAll(".pc-name")].forEach((el,i)=>el.textContent=players[i].name);
+}
+function findPieceToken(playerIndex,pieceIndex){
+ return $("tokenLayer").querySelector(`.token[data-player-index="${playerIndex}"][data-piece-index="${pieceIndex}"]`);
+}
+function findProgressChange(before,after){
+ for(let playerIndex=0;playerIndex<Math.min(before.length,after.length);playerIndex++){
+  for(let pieceIndex=0;pieceIndex<before[playerIndex].pieces.length;pieceIndex++){
+   const from=before[playerIndex].pieces[pieceIndex],to=after[playerIndex].pieces[pieceIndex];
+   if(to>from&&from>=-1)return{playerIndex,pieceIndex,color:after[playerIndex].color,from,to};
+  }
+ }
+ return null;
+}
+function getCapturedPieces(before,after){
+ const captured=[];
+ for(let playerIndex=0;playerIndex<Math.min(before.length,after.length);playerIndex++){
+  for(let pieceIndex=0;pieceIndex<before[playerIndex].pieces.length;pieceIndex++){
+   if(before[playerIndex].pieces[pieceIndex]>=0&&after[playerIndex].pieces[pieceIndex]===-1){
+    captured.push({playerIndex,pieceIndex,color:after[playerIndex].color});
+   }
+  }
+ }
+ return captured;
+}
+const motionReduced=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,motionReduced()?0:ms));}
+function waitForAnimation(element,name,duration){
+ if(!element||motionReduced())return Promise.resolve();
+ return new Promise(resolve=>{
+  let done=false;
+  const finish=()=>{if(done)return;done=true;element.removeEventListener("animationend",onEnd);clearTimeout(timer);resolve();};
+  const onEnd=event=>{if(event.target===element&&(!name||event.animationName===name))finish();};
+  const timer=setTimeout(finish,duration+100);
+  element.addEventListener("animationend",onEnd);
+ });
+}
+async function animatePieceSteps(token,color,pieceIndex,from,to){
+ if(!token)return;
+ token.classList.remove("selectable","home-token");token.classList.add("moving");
+ token.style.setProperty("--dx","0%");token.style.setProperty("--dy","0%");token.style.setProperty("--s","1");
+ const steps=from<0?[to===0?0:to]:Array.from({length:Math.max(0,to-from)},(_,i)=>from+i+1);
+ const figure=token.querySelector(".piece-figure");
+ for(const progress of steps){
+  const [row,col]=LudoRules.boardCoordinate(color,progress,pieceIndex);
+  token.style.setProperty("--x",col);token.style.setProperty("--y",row);
+  token.classList.remove("hop");void token.offsetWidth;token.classList.add("hop");
+  await waitForAnimation(figure,"piece-hop",160);
+ }
+ token.classList.remove("hop","moving");
+}
+async function animateCapturedToken(capture){
+ const token=findPieceToken(capture.playerIndex,capture.pieceIndex);
+ if(!token)return;
+ const effect=document.createElement("span");effect.className="capture-burst c-"+capture.color;
+ effect.style.setProperty("--x",token.style.getPropertyValue("--x"));effect.style.setProperty("--y",token.style.getPropertyValue("--y"));
+ $("tokenLayer").append(effect);
+ token.classList.add("capture-hit");
+ await delay(340);
+ token.classList.remove("capture-hit");token.classList.add("capture-return");
+ token.style.setProperty("--dx","0%");token.style.setProperty("--dy","0%");token.style.setProperty("--s","1");
+ const [homeRow,homeCol]=homes[capture.color][capture.pieceIndex];
+ token.style.setProperty("--x",homeCol-.5);token.style.setProperty("--y",homeRow-.5);
+ await delay(500);
+ effect.remove();
+}
+async function animateDiceRoll(finalValue){
+ const die=$("dice");die.classList.remove("idle","rolling");void die.offsetWidth;die.classList.add("rolling");
+ if(motionReduced()){setDice(finalValue);die.classList.remove("rolling");return;}
+ const stop=waitForAnimation(die,"dice-roll-3d",900);
+ for(let i=0;i<12;i++){die.dataset.value=1+Math.floor(Math.random()*6);await delay(70);}
+ await stop;
+ die.classList.remove("rolling");setDice(finalValue);
 }
 function setDice(v){const d=$("dice");d.dataset.value=v||5;d.classList.toggle("idle",!v);}
 const piecePaint={
@@ -235,36 +340,49 @@ function humanFigure(color,id){
  return svg;
 }
 $("roll").onclick=async()=>{
- if(dice||finished)return;
+ if(dice||finished||moving||rollingDice)return;
  if(remoteGame){
+  rollingDice=true;$("roll").disabled=true;$("roll").classList.remove("ready");
   try{const {data,error}=await getSupabase().rpc("roll_game_dice",{p_room_id:activeRoom.id});if(error)throw error;remoteState=data;await refreshRemoteGame();}
   catch(e){$("status").textContent=e.message||"Würfeln fehlgeschlagen.";}
+  finally{rollingDice=false;if(!dice&&!finished)render();}
   return;
  }
- dice=1+Math.floor(Math.random()*6);
- setDice(dice);
- $("dice").classList.remove("rolling");void $("dice").offsetWidth;$("dice").classList.add("rolling");
- const streak=LudoRules.resolveSixStreak(sixCount,dice);sixCount=streak.sixCount;
- if(streak.forfeitsTurn){
-   render();$("status").textContent="Drei Sechsen hintereinander – Zug verfällt.";
-   setTimeout(()=>{sixCount=0;nextTurn();},1100);return;
- }
- validMoves=LudoRules.validMoves(players,turn,dice);
- if(!validMoves.length){
-   $("status").textContent="Kein gültiger Zug.";render();
-   setTimeout(()=>{let bonus=dice===6;dice=0;validMoves=[];if(!bonus){sixCount=0;nextTurn();}else render();},900);return;
- }
- render();
+ rollingDice=true;$("roll").disabled=true;$("roll").classList.remove("ready");
+ try{
+  const rolled=1+Math.floor(Math.random()*6);
+  await animateDiceRoll(rolled);
+  dice=rolled;
+  const streak=LudoRules.resolveSixStreak(sixCount,dice);sixCount=streak.sixCount;
+  if(streak.forfeitsTurn){
+    render();$("status").textContent="Drei Sechsen hintereinander – Zug verfällt.";
+    setTimeout(()=>{sixCount=0;nextTurn();},1100);return;
+  }
+  validMoves=LudoRules.validMoves(players,turn,dice);
+  if(!validMoves.length){
+    $("status").textContent="Kein gültiger Zug.";render();
+    setTimeout(()=>{let bonus=dice===6;dice=0;validMoves=[];if(!bonus){sixCount=0;nextTurn();}else render();},900);return;
+  }
+  render();
+ }finally{rollingDice=false;}
 };
 async function move(i){
- if(!validMoves.includes(i)||!dice)return;
+ if(!validMoves.includes(i)||!dice||moving||rollingDice)return;
  if(remoteGame){
+  moving=true;
   try{const {data,error}=await getSupabase().rpc("move_game_piece",{p_room_id:activeRoom.id,p_piece:i});if(error)throw error;remoteState=data;await refreshRemoteGame();}
   catch(e){$("status").textContent=e.message||"Zug konnte nicht ausgeführt werden.";}
+  finally{moving=false;if(players.length)render();}
   return;
  }
- const p=players[turn],result=LudoRules.applyMove(players,turn,i,dice);
- const captured=result.captured>0,reachedHome=result.reachedGoal;
+ const before=players.map(player=>({...player,pieces:[...player.pieces]}));
+ const movingPlayer=turn,p=players[movingPlayer],result=LudoRules.applyMove(players,movingPlayer,i,dice);
+ const capturedPieces=getCapturedPieces(before,players),captured=capturedPieces.length>0,reachedHome=result.reachedGoal;
+ moving=true;$("status").textContent="Figur zieht …";
+ try{
+  await animatePieceSteps(findPieceToken(movingPlayer,i),p.color,i,result.from,result.to);
+  if(captured)await Promise.all(capturedPieces.map(animateCapturedToken));
+ }finally{moving=false;}
  if(result.won){
    finished=true;dice=0;validMoves=[];render();
    $("status").textContent=p.name+" gewinnt!";

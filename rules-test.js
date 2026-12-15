@@ -161,10 +161,10 @@ test("classic board geometry maps all four starts and home lanes to their matchi
     yellow: [7, 5], red: [5, 7], green: [7, 9], blue: [9, 7],
   };
   const expectedYards = {
-    yellow: [[1,1],[1,3],[3,1],[3,3]],
-    red: [[1,11],[1,13],[3,11],[3,13]],
+    yellow: [[2,2],[2,4],[4,2],[4,4]],
+    red: [[2,11],[2,13],[4,11],[4,13]],
     green: [[11,11],[11,13],[13,11],[13,13]],
-    blue: [[11,1],[11,3],[13,1],[13,3]],
+    blue: [[11,2],[11,4],[13,2],[13,4]],
   };
   for (const color of Rules.COLORS) {
     assert.deepEqual(TRACK_PATH[START_INDEX[color]], expectedStarts[color], color + " start");

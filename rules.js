@@ -28,10 +28,12 @@
     ...Array.from({ length: 6 }, (_, i) => [8, 5 - i]),
     [7, 0], [6, 0],
   ].map(([row, col]) => Object.freeze([row, col])));
+  // Each home token is centered on one of the four line intersections that
+  // frame the middle 2x2 block inside the 4x4 home pad.
   const HOME_SLOTS = Object.freeze({
-    yellow: Object.freeze([[1,1],[1,3],[3,1],[3,3]].map(Object.freeze)),
-    red: Object.freeze([[1,11],[1,13],[3,11],[3,13]].map(Object.freeze)),
-    blue: Object.freeze([[11,1],[11,3],[13,1],[13,3]].map(Object.freeze)),
+    yellow: Object.freeze([[2,2],[2,4],[4,2],[4,4]].map(Object.freeze)),
+    red: Object.freeze([[2,11],[2,13],[4,11],[4,13]].map(Object.freeze)),
+    blue: Object.freeze([[11,2],[11,4],[13,2],[13,4]].map(Object.freeze)),
     green: Object.freeze([[11,11],[11,13],[13,11],[13,13]].map(Object.freeze)),
   });
   const HOME_LANES = Object.freeze({
