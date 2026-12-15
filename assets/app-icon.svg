@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6df7ff"/><stop offset=".52" stop-color="#4f80ff"/><stop offset="1" stop-color="#a576ff"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#1b2b4d"/><stop offset="1" stop-color="#0b1326"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="10" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="14" y="14" width="484" height="484" rx="118" fill="#060a16"/>
+  <rect x="25" y="25" width="462" height="462" rx="110" fill="none" stroke="url(#frame)" stroke-width="8" opacity=".8"/>
+  <rect x="75" y="75" width="156" height="156" rx="32" fill="#ffd331"/>
+  <rect x="281" y="75" width="156" height="156" rx="32" fill="#ff365d"/>
+  <rect x="75" y="281" width="156" height="156" rx="32" fill="#258cff"/>
+  <rect x="281" y="281" width="156" height="156" rx="32" fill="#18d498"/>
+  <path d="M75 231h362v50H75zM231 75h50v362h-50z" fill="url(#tile)" stroke="#5b7cae" stroke-width="5"/>
+  <path d="M256 194 318 256 256 318 194 256z" fill="#07101f" stroke="#90fbff" stroke-width="5" filter="url(#glow)"/>
+  <text x="256" y="278" text-anchor="middle" fill="#f3feff" font-family="Arial, sans-serif" font-weight="900" font-size="66" letter-spacing="-5">B</text>
+  <circle cx="128" cy="128" r="20" fill="#fff" opacity=".8"/><circle cx="384" cy="128" r="20" fill="#fff" opacity=".8"/>
+  <circle cx="128" cy="384" r="20" fill="#fff" opacity=".8"/><circle cx="384" cy="384" r="20" fill="#fff" opacity=".8"/>
+</svg>

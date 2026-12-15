@@ -1,57 +1,58 @@
-# LUDO NEON – erster App-Prototyp
+# BEYER LUDO 1.0
 
-## Enthalten
-- Responsive Web-App für Android und iPhone
-- Installierbare PWA-Grundstruktur
-- Futuristisches dunkles Neon-Design
-- Lokales Spiel für 2–4 Personen auf einem Gerät mit 52 Rundkursfeldern und farbigen Heimwegen
-- Würfel, Figuren, Schlagen und Siegbedingung
-- Erste Supabase-Datenbankstruktur für Online-Räume
+Kostenloses Ludo im bestätigten Neon-Design, für Handybildschirme im Hochformat. Das Spiel unterstützt genau zwei oder vier Personen, lokal auf einem Gerät oder online in privaten Räumen. Es gibt keine Werbung, Abos oder In-App-Käufe.
 
-## Lokal starten
-`index.html` kann direkt geöffnet werden. Für Service Worker/PWA bitte über einen lokalen Webserver oder HTTPS bereitstellen.
+## Spielregeln
 
-## Auf Android/iPhone installieren
-Die App muss zuerst auf einer HTTPS-Adresse gehostet werden.
-- Android/Chrome: Menü → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“
-- iPhone/Safari: Teilen → „Zum Home-Bildschirm“
+- Eine Sechs bringt eine Figur aus dem Haus auf das Startfeld.
+- Zwei Figuren auf einem äußeren Feld bilden eine Blockade. Sie darf weder betreten noch übersprungen werden.
+- Sterne und Startfelder sind sicher; auf anderen Feldern werden gegnerische Figuren geschlagen.
+- Eine Sechs, ein Schlag oder das Erreichen des Ziels gibt einen weiteren Wurf. Drei Sechsen hintereinander beenden den Zug.
+- Das Ziel muss mit einem exakten Wurf erreicht werden. Wer alle vier Figuren zuerst ins Ziel bringt, gewinnt.
+- Im Zweierspiel sind Gelb und Grün die gegenüberliegenden Farben; das Viererspiel verwendet Gelb, Rot, Grün und Blau.
 
-## Online-Modus – Entwicklungsstand v0.5
-- Supabase-Projekt ist im Browser-Client konfiguriert (Projekt-URL und Publishable Key).
-- Gast-Anmeldung über Supabase Auth.
-- Online-Räume erstellen und per sechsstelligen Code beitreten.
-- Lobby zeigt Mitspieler und aktualisiert die Spielerliste über Supabase Realtime.
-- Raum- und Spielerlisten sind durch RLS-Leseregeln geschützt.
+## Tests und Web-Build
 
-**Noch nicht fertig:** Die Online-Lobby ist angebunden, aber Online-Spielzüge, serverseitige Würfel-/Zugvalidierung, Spielstart, Wiederverbindung auf mehreren Geräten und ein öffentlicher Hosting-Deploy fehlen noch. Der lokale Spielmodus bleibt getrennt. Vor einem öffentlichen Start sind zusätzlich Missbrauchsschutz/CAPTCHA, Lasttests und eine Sicherheitsprüfung erforderlich.
+Benötigt werden Node.js 24 und npm 12.
 
-## Nächste Entwicklungsstufen
-1. Korrekte vollständige Regel-Engine inklusive Startfelder, Laufwege und Blockaden.
-2. Online-Lobbys, Einladungslinks/-codes und Realtime-Züge.
-3. Wiederbeitritt, Spielhistorie und optionale Profile.
-4. Tests auf Android/iOS, Barrierefreiheit und Veröffentlichung.
+~~~sh
+npm ci
+npm test
+npm run build
+~~~
 
-## Regelstand Version 0.4
-- Zugprüfung berücksichtigt jetzt Doppelfiguren-Blockaden: solche Felder dürfen weder betreten noch übersprungen werden.
-- Exaktes Würfeln zum Erreichen des Ziels.
-- Sichere Felder, Schlagen und Bonuswürfe sind im Prototyp berücksichtigt.
-- Drei aufeinanderfolgende Sechsen beenden den Zug.
+Der Regeltest prüft die vom Spiel verwendete Regel-Engine. Der Build legt das installierbare Web-Bundle in www/ ab.
 
-**Noch nicht produktionsreif:** Der Regelumfang muss gegen die konkrete Ludo-King-Regelvariante getestet werden. Online-Lobbys sind angebunden; synchronisierte Online-Partien sind noch nicht implementiert.
+## Android
 
-## Version 0.6 – Online-Spielrunde (Entwicklungsstand)
-- Neue Migration `online-game-migration.sql` ergänzt serverseitige RPCs zum Starten einer Partie, Würfeln, Bewegen einer Figur und Überspringen nur dann, wenn kein Zug möglich ist.
-- Würfelergebnis und Zugvalidierung liegen in PostgreSQL; Clients können den Würfel nicht selbst bestimmen.
-- Online-Spielbrett wird aus dem synchronisierten JSON-Spielstand aufgebaut; Änderungen werden über Supabase Realtime verteilt.
-- Gastgeber kann die Partie aus der Lobby starten; andere Spieler sehen das Brett nach der Statusänderung.
+Node.js 24, Java 21 und das Android SDK mit Plattform 37.2 und Build-Tools 37 werden zum Kompilieren benötigt.
 
-**Einrichtung:** Den Inhalt von `online-game-migration.sql` nach dem bereits ausgeführten v0.5-SQL im Supabase SQL Editor ausführen. Erst danach funktionieren Start, Würfeln und Figurenbewegung online.
+~~~sh
+npm ci
+npm run android:debug
+~~~
 
-**Noch nicht produktionsreif:** Der Regelabgleich mit allen Details der Ludo-King-Variante, Reconnect-/Abbruchbehandlung, Spielstart-Abstimmung, Rate-Limits/CAPTCHA, umfassende Tests auf mehreren Geräten und Hosting/Store-Veröffentlichung fehlen weiterhin. Die Online-Funktionen müssen im echten Supabase-Projekt getestet werden; ein erfolgreicher lokaler Syntaxcheck ersetzt keinen Live-Test.
+Die debug-signierte APK liegt danach unter android/app/build/outputs/apk/debug/app-debug.apk und lässt sich auf einem Android-Gerät installieren.
 
-## Version 0.8 – Design-Update
-- Spielbrett um 90 Grad gedreht, damit der Startweg nach rechts ausgerichtet ist.
-- Klassischeres Brett mit hellen Feldern und dezenter Neon-Identität.
-- Heimfelder und Startbereiche visuell hervorgehoben.
-- Regeltests: 5 Prüfungen erfolgreich.
-- Online-Multiplayer wurde noch nicht vollständig auf mehreren Geräten verifiziert.
+## iPhone und iPad
+
+Für den nativen iOS-Build werden macOS und Xcode benötigt. Das Projekt liegt unter ios/App/App.xcodeproj; npx cap sync ios aktualisiert es mit dem Web-Bundle. Die App ist auf Hochformat festgelegt.
+
+Die PWA kann zusätzlich über HTTPS in Safari geöffnet und über „Teilen → Zum Home-Bildschirm“ installiert werden. Auch Chrome auf Android kann die Web-App zum Startbildschirm hinzufügen. Das Web-Bundle zeigt bei Querformat eine Aufforderung zum Drehen; native Builds sperren die Geräteausrichtung.
+
+## Privater Online-Modus
+
+Online-Räume verwenden Supabase Auth, sechsstellige Einladungscodes, RLS und Realtime. Für einen frischen Supabase-Endpunkt zuerst supabase-schema.sql ausführen und danach online-game-migration.sql. Für das bereits eingerichtete Projekt genügt die Spiel-Migration nach dem vorhandenen v0.5-Schema. Die Migration verhindert neue Dreierspielräume, lehnt alte Dreierspielräume beim Start ab und ordnet Online-Farben wie auf dem Brett zu.
+
+Der Gastgeber kann starten, sobald bei einem Zweierspiel beide und bei einem Viererspiel alle vier Plätze belegt sind. Das lokale Spiel läuft ohne Konto und bleibt nach dem ersten Laden offline spielbar. Online-Partien benötigen eine Netzwerkverbindung.
+
+## Projektstruktur
+
+- rules.js — gemeinsame Regel-Engine für Browser und Tests
+- rules-test.js — reproduzierbare Prüfungen der Spielregeln
+- app.js, index.html, style.css — Spiel, Bedienoberfläche und Neon-Brett
+- android/, ios/ — Capacitor-Projekte für Android und iOS
+- scripts/build.mjs — erstellt das Web-Bundle für PWA und native Projekte
+- supabase-schema.sql, online-game-migration.sql — privater Online-Modus
+
+Eine Store-Veröffentlichung und eine iOS-Signierung sind in diesem Projektstand nicht enthalten.

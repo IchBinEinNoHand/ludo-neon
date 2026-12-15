@@ -1,0 +1,13 @@
+{
+  "appId": "com.beyer.ludo",
+  "appName": "BEYER LUDO",
+  "webDir": "www",
+  "backgroundColor": "#05070f",
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "backgroundColor": "#05070f"
+  }
+}

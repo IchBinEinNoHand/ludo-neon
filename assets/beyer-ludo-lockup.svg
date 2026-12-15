@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" role="img" aria-labelledby="title desc">
+<title id="title">BEYER LUDO</title><desc id="desc">Neonblaues Gaming-Emblem mit Krone, Würfeln und silbernem Schriftzug.</desc>
+<defs><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#a9b8cb"/><stop offset=".72" stop-color="#f7ffff"/><stop offset="1" stop-color="#5a8dff"/></linearGradient><linearGradient id="electric" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6dfaff"/><stop offset=".5" stop-color="#087cff"/><stop offset="1" stop-color="#173ebd"/></linearGradient><filter id="neon"><feGaussianBlur stdDeviation="11" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M450 28 505 106 596 70 576 163 672 199 589 246 450 303 311 246 228 199 324 163 304 70 395 106Z" fill="#07142b" stroke="url(#electric)" stroke-width="12" filter="url(#neon)"/>
+<path d="M450 58 492 119 553 96 540 158 600 188 535 222 450 258 365 222 300 188 360 158 347 96 408 119Z" fill="none" stroke="#bcefff" stroke-width="4" opacity=".8"/>
+<g stroke="url(#electric)" stroke-width="12" fill="#071326" filter="url(#neon)"><rect x="150" y="230" width="235" height="205" rx="40" transform="rotate(-14 267 332)"/><rect x="515" y="230" width="235" height="205" rx="40" transform="rotate(14 632 332)"/></g>
+<g fill="#62f5ff" filter="url(#neon)"><circle cx="230" cy="292" r="17"/><circle cx="285" cy="340" r="17"/><circle cx="328" cy="278" r="17"/><circle cx="572" cy="278" r="17"/><circle cx="620" cy="340" r="17"/><circle cx="675" cy="292" r="17"/></g>
+<path d="M75 414 825 414 770 520 130 520Z" fill="#050d20" stroke="url(#electric)" stroke-width="9" filter="url(#neon)"/>
+<text x="450" y="492" text-anchor="middle" font-family="Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="3" fill="url(#silver)" stroke="#0a1a36" stroke-width="5" paint-order="stroke">BEYER</text>
+<text x="450" y="610" text-anchor="middle" font-family="Arial,sans-serif" font-size="96" font-weight="800" letter-spacing="28" fill="#21dfff" filter="url(#neon)">LUDO</text>
+<path d="M120 582h150M630 582h150" stroke="url(#electric)" stroke-width="8" stroke-linecap="round"/>
+<path d="M145 662 450 725 755 662" fill="none" stroke="url(#electric)" stroke-width="8" opacity=".8" filter="url(#neon)"/>
+</svg>

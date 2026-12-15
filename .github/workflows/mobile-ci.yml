@@ -1,0 +1,74 @@
+name: BEYER LUDO mobile checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feature/beyer-ludo-v1-mobile
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 15859902
+          packages: platform-tools
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew && android/gradlew -p android --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beyer-ludo-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios-simulator:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build unsigned iOS simulator app
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beyer-ludo-ios-simulator
+          path: build/ios/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error

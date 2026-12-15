@@ -1,9 +1,23 @@
 {
-  "name": "LUDO NEON",
-  "short_name": "LUDO NEON",
+  "id": "./",
+  "name": "BEYER LUDO",
+  "short_name": "BEYER LUDO",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#05070f",
-  "theme_color": "#05070f",
-  "description": "Werbefreies Würfelspiel für 2 bis 4 Spieler."
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "description": "Kostenloses Neon-Ludo für zwei oder vier Spieler. Ohne Werbung, Abos oder In-App-Käufe.",
+  "orientation": "portrait",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "assets/beyer-ludo-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
